@@ -134,8 +134,8 @@ build, from third-party release tooling, and from every push to `main`.
 - **Fallow health.** Not in CI yet: `fallow health --complexity` is advisory
   for now because coverage-aware CRAP needs per-function coverage maps
   (Istanbul/V8), which neither Bun LCOV nor a simple conversion provides. Run
-  `fallow health --config .config/fallow.toml --complexity` locally to inspect
-  the complexity hotspots.
+  `mise run lint:fallow:health` (or `fallow health --config .config/fallow.toml
+  --complexity`) locally to inspect the complexity hotspots.
 - **Vite+ / Nub / APM.** Evaluated and not adopted for this repository: Vite+
   (oxfmt/oxlint/Vitest) adds a frontend toolchain while this project already
   uses Biome and Bun tests; Nub would replace Bun as package manager and expects

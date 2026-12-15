@@ -36,6 +36,10 @@ run = [
   "mise run //benchmarks:lint:fallow:dupes",
 ]
 
+[tasks."lint:fallow:health"]
+description = "Report complexity hotspots with Fallow (advisory, not in CI)"
+run = "fallow health --config .config/fallow.toml --complexity || true"
+
 [tasks."lint:fallow:architecture"]
 description = "Check architecture layer boundaries with Fallow"
 run = "fallow architecture --boundaries --config .config/fallow.toml --fail-on-issues"
