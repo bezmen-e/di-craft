@@ -42,6 +42,7 @@ Everyday commands:
 | `mise run fix`      | Apply supported formatting and lint fixes   |
 | `mise run validate` | Apply fixes, then run the complete pipeline |
 | `mise run ci`       | Run the same non-mutating checks as CI      |
+| `mise fmt --all`    | Format every mise config after editing them |
 | `mise tasks ls`     | List available root and workspace tasks     |
 
 Run a workspace directly when narrowing the feedback loop:
@@ -57,6 +58,8 @@ mise run //docs:build
 ## Configuration
 
 - `mise.toml` and `.config/mise/`: tools and repository workflows;
+- `mise fmt --check` (task `fmt:mise`): verifies the formatting of every mise
+  config and runs as the first step of `mise run ci`;
 - `packages/di-craft/mise.toml`: library checks, tests, and builds;
 - `docs/mise.toml`: documentation tasks;
 - `benchmarks/mise.toml`: comparative benchmark install, validation, and runs;

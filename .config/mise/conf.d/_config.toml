@@ -12,16 +12,20 @@ hk = "1.58.1"
 dir = "{{ config_root }}"
 
 [env]
-'_'.path = [
-	"{{ config_root }}/node_modules/.bin",
-	"{{ env.HOME }}/.local/bin",
-]
+'_'.path = ["{{ config_root }}/node_modules/.bin", "{{ env.HOME }}/.local/bin"]
 HK_PKL_BACKEND = "pklr"
 HK_MISE = 1
 
 [deps.bun]
 auto = true
-sources = ["bun.lock", "bunfig.toml", "package.json", "benchmarks/package.json", "docs/package.json", "packages/*/package.json"]
+sources = [
+  "bun.lock",
+  "bunfig.toml",
+  "package.json",
+  "benchmarks/package.json",
+  "docs/package.json",
+  "packages/*/package.json",
+]
 outputs = ["node_modules/.mise-deps-bun"]
 # The hoisted linker leaves no state marker of its own, and concurrent
 # `bun install` runs on one tree race on .bin links (EEXIST), which breaks

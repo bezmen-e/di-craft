@@ -44,7 +44,7 @@ export type CreateNextDiOptions<TContext = undefined> = {
 	/**
 	 * Providers registered in each RSC render-scoped child container.
 	 *
-	 * Receives the context passed to `runWithRequestContainer` or
+	 * Receives the context passed to `runWithFreshRequestContainer` or
 	 * `createRequestContainer`. An RSC render pass carries no request metadata,
 	 * so `getRequestContainer()` always provides `undefined`.
 	 */
@@ -54,9 +54,12 @@ export type CreateNextDiOptions<TContext = undefined> = {
 };
 
 /**
- * Options for running work inside a fresh explicit child container.
+ * Options for running work inside a fresh, one-off child container.
  */
-export type RunWithRequestContainerOptions<TResult, TContext = undefined> = {
+export type RunWithFreshRequestContainerOptions<
+	TResult,
+	TContext = undefined,
+> = {
 	/**
 	 * Extra providers registered only for this manual request container.
 	 */
@@ -94,13 +97,15 @@ export type NextDiAdapter<TContext = undefined> = {
 		context?: TContext,
 	) => Container;
 	/**
-	 * Runs work inside a fresh child container and disposes it in a `finally`
-	 * block. This does not bind the container to async context; use the callback
-	 * argument, or `di-craft/node` when nested async code should call
+	 * Runs work inside a fresh, one-off child container and disposes it in a
+	 * `finally` block. Unlike the cached `getRequestContainer()`, this container
+	 * is created on every call and never shared with a render pass or other
+	 * callers. This does not bind the container to async context; use the
+	 * callback argument, or `di-craft/node` when nested async code should call
 	 * `getRequestContainer()`.
 	 */
-	readonly runWithRequestContainer: <TResult>(
-		options: RunWithRequestContainerOptions<TResult, TContext>,
+	readonly runWithFreshRequestContainer: <TResult>(
+		options: RunWithFreshRequestContainerOptions<TResult, TContext>,
 	) => Promise<Awaited<TResult>>;
 	/**
 	 * Disposes cached instances owned by the root container.

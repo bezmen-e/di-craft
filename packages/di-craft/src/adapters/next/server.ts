@@ -7,13 +7,19 @@
 import type { Container } from "../../core/container";
 import { createChildContainer, createContainer } from "../../core/container";
 import type { Provider } from "../../core/provider";
+import { NextRuntimeError } from "./errors";
 import type {
 	CreateNextDiOptions,
 	NextDiAdapter,
-	RunWithRequestContainerOptions,
+	RunWithFreshRequestContainerOptions,
 } from "./types";
 
-export { dehydrate } from "../../hydration";
+export {
+	dehydrate,
+	HydrationSchemaError,
+	MissingHydrationSnapshotError,
+} from "../../hydration";
+export { NextRuntimeError } from "./errors";
 export type {
 	CreateNextDiOptions,
 	DehydrateOptions,
@@ -22,14 +28,14 @@ export type {
 	HydrationSnapshot,
 	NextDiAdapter,
 	RequestCache,
-	RunWithRequestContainerOptions,
+	RunWithFreshRequestContainerOptions,
 	Serializable,
 	SerializablePrimitive,
 } from "./types";
 
 const assertServerRuntime = (): void => {
 	if ("window" in globalThis) {
-		throw new Error(
+		throw new NextRuntimeError(
 			"di-craft/next/server can only be used in a server runtime.",
 		);
 	}
@@ -40,13 +46,16 @@ const assertServerRuntime = (): void => {
  *
  * The root container is created once. `getRequestContainer` creates a child
  * container through the provided React request cache, so repeated calls inside
- * one RSC render pass resolve through the same scoped dependency graph.
+ * one RSC render pass resolve through the same scoped dependency graph. That
+ * cached render container is not disposed by this adapter; it only owns
+ * request-cached instances attached to the render pass. Use
+ * `runWithFreshRequestContainer` for work that needs deterministic cleanup.
  *
  * Import this helper from a server-only composition file. The adapter does not
  * import React itself; pass `cache` from `react` so React/Next owns render
  * memoization.
  *
- * The `context` passed to `runWithRequestContainer` or `createRequestContainer`
+ * The `context` passed to `runWithFreshRequestContainer` or `createRequestContainer`
  * is forwarded to `requestProviders`, so each kind of request can register a
  * different provider set. An RSC render pass carries no request metadata, so
  * the cached `getRequestContainer` always resolves without one.
@@ -65,7 +74,7 @@ const assertServerRuntime = (): void => {
  *
  * @param options - React cache function and providers for the server adapter.
  * @returns Helpers for root, render-scoped, and explicit request containers.
- * @throws `Error` when called in a browser runtime.
+ * @throws `NextRuntimeError` when called in a browser runtime.
  */
 export const createNextDi = <TContext = undefined>({
 	cache,
@@ -91,11 +100,11 @@ export const createNextDi = <TContext = undefined>({
 		getRootContainer: () => rootContainer,
 		getRequestContainer,
 		createRequestContainer,
-		runWithRequestContainer: async <TResult>({
+		runWithFreshRequestContainer: async <TResult>({
 			providers = [],
 			context,
 			run,
-		}: RunWithRequestContainerOptions<TResult, TContext>): Promise<
+		}: RunWithFreshRequestContainerOptions<TResult, TContext>): Promise<
 			Awaited<TResult>
 		> => {
 			const container = createRequestContainer(providers, context);

@@ -85,10 +85,21 @@ export type FactoryProvider<T, TDeps extends DepsMap = Record<never, never>> = {
 /**
  * Internal wide factory-provider shape used by the public `Provider` union.
  *
+ * `FactoryProvider<T, TDeps>` is invariant in both parameters: `T` appears in
+ * `useFactory`'s return position and in `onDispose`'s parameter position, while
+ * `TDeps` is constrained by `DepsMap`. The wide alias erases both parameters to
+ * `unknown` and uses `any`-free method syntax for the callbacks, so concrete
+ * providers stay assignable to `Provider` without a lint suppression.
+ *
  * @inline
  */
-// biome-ignore lint/suspicious/noExplicitAny: the value type appears in contravariant position (onDispose) and deps are invariant, so any is required to keep specific FactoryProvider types assignable to the Provider union
-export type AnyFactoryProvider = FactoryProvider<any, any>;
+export type AnyFactoryProvider = {
+	readonly provide: Token<unknown>;
+	readonly deps?: DepsMap;
+	readonly scope?: Scope;
+	useFactory(deps: Record<string, unknown>): unknown;
+	onDispose?(instance: unknown): void | Promise<void>;
+};
 
 /**
  * Provider accepted by `createContainer` and `container.register`.

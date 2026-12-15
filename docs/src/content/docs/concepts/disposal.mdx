@@ -16,6 +16,10 @@ Factory providers can declare an `onDispose` hook for cached instances. Call
 
 - Hooks run in reverse creation order.
 - Async hooks are awaited.
+- A failing hook does not stop the remaining hooks. If one hook fails, its error
+  is rethrown as is; if several fail,
+  [`AggregateError`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AggregateError)
+  carries every failure in `errors`.
 - Calling `dispose()` more than once is safe.
 - A container disposes only cached instances it owns.
 - Unresolved providers have nothing to dispose.

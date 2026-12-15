@@ -1,3 +1,4 @@
+import { HydrationSchemaError, MissingHydrationSnapshotError } from "./errors";
 import type {
 	DehydrateOptions,
 	HydrateOptions,
@@ -38,7 +39,9 @@ export const dehydrate = <const TSchema extends HydrationSchema>(
 		const snapshotKey = String(key);
 
 		if (isMissingToken) {
-			throw new Error(`Missing hydration token for key "${snapshotKey}".`);
+			throw new HydrationSchemaError(
+				`Missing hydration token for key "${snapshotKey}".`,
+			);
 		}
 
 		snapshot[snapshotKey] = options.container.get(token).dehydrate();
@@ -85,11 +88,13 @@ export const hydrate = <const TSchema extends HydrationSchema>(
 		const isMissingSnapshot = value === undefined;
 
 		if (isMissingToken) {
-			throw new Error(`Missing hydration token for key "${snapshotKey}".`);
+			throw new HydrationSchemaError(
+				`Missing hydration token for key "${snapshotKey}".`,
+			);
 		}
 
 		if (isMissingSnapshot) {
-			throw new Error(`Missing hydration snapshot for key "${snapshotKey}".`);
+			throw new MissingHydrationSnapshotError(snapshotKey);
 		}
 
 		options.container.get(token).hydrate(value);

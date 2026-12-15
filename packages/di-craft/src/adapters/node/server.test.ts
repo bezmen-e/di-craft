@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
-import { createToken, provideFactory, provideValue, Scopes } from "../../index";
+import {
+	createToken,
+	DiError,
+	provideFactory,
+	provideValue,
+	Scopes,
+} from "../../index";
 import { NodeRequestScopeError } from "./errors";
 import { createNodeDi } from "./server";
 
@@ -15,6 +21,14 @@ describe("node/server", () => {
 		expect(di.getRootContainer().get(CONFIG)).toEqual({
 			baseUrl: "https://example.com",
 		});
+	});
+
+	test("NodeRequestScopeError extends DiError", () => {
+		const error = new NodeRequestScopeError();
+
+		expect(error).toBeInstanceOf(DiError);
+		expect(error).toBeInstanceOf(Error);
+		expect(error.name).toBe("NodeRequestScopeError");
 	});
 
 	test("throws when request container is read outside async scope", () => {

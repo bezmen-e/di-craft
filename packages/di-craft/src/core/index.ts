@@ -12,7 +12,11 @@ export type {
 } from "./annotation";
 export { Injectable, provideInjectable } from "./annotation";
 export type { Container } from "./container";
-export { createChildContainer, createContainer } from "./container";
+export {
+	ContainerParentError,
+	createChildContainer,
+	createContainer,
+} from "./container";
 export { DiError } from "./error";
 export type {
 	Dependency,

@@ -10,6 +10,7 @@ import { DuplicateProviderError } from "../registry";
 import { CircularDependencyError, MissingProviderError } from "../resolver";
 import { createToken } from "../token";
 import { createChildContainer, createContainer } from ".";
+import { ContainerParentError } from "./errors";
 
 describe("container", () => {
 	test("creates container with initial providers", () => {
@@ -593,6 +594,34 @@ describe("container", () => {
 		await root.dispose();
 
 		expect(disposed).toEqual(["child", "parent"]);
+	});
+
+	test("rejects a foreign parent container implementation", () => {
+		const foreignParent = {
+			get: () => "foreign",
+			has: () => true,
+			register: () => undefined,
+			dispose: () => Promise.resolve(),
+		};
+
+		expect(() =>
+			createChildContainer(foreignParent as unknown as never),
+		).toThrow(ContainerParentError);
+	});
+
+	test("rejects null-like parents with ContainerParentError", () => {
+		expect(() => createChildContainer(undefined as never)).toThrow(
+			ContainerParentError,
+		);
+	});
+
+	test("accepts another di-craft parent, including a nested child", () => {
+		const TOKEN = createToken<string>("TOKEN");
+		const root = createContainer([provideValue(TOKEN, "root")]);
+		const child = createChildContainer(root);
+		const grandchild = createChildContainer(child);
+
+		expect(grandchild.get(TOKEN)).toBe("root");
 	});
 
 	test("has walks the parent chain", () => {

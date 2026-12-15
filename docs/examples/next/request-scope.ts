@@ -30,7 +30,7 @@ class UserService {
 const REQUEST_ID = createToken<string>("REQUEST_ID");
 const USERS = createToken<UserService>("USERS");
 
-const { getRequestContainer, runWithRequestContainer } = createNextDi({
+const { getRequestContainer, runWithFreshRequestContainer } = createNextDi({
 	cache: requestCache,
 	providers: [
 		provideFactory(USERS, {
@@ -45,7 +45,7 @@ const { getRequestContainer, runWithRequestContainer } = createNextDi({
 const container = getRequestContainer();
 const service = container.get(USERS);
 
-await runWithRequestContainer({
+await runWithFreshRequestContainer({
 	run: async (requestContainer) => requestContainer.get(USERS),
 });
 

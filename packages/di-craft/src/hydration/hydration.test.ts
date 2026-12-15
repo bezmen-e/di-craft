@@ -6,6 +6,8 @@ import {
 	MissingProviderError,
 	provideValue,
 } from "../core";
+import { DiError } from "../core/error";
+import { HydrationSchemaError, MissingHydrationSnapshotError } from "./errors";
 import { dehydrate, hydrate } from "./hydration";
 import type { Hydratable, HydrationSchema, HydrationSnapshot } from "./types";
 
@@ -57,6 +59,20 @@ class ThemeState implements Hydratable<ThemeSnapshot> {
 	}
 }
 
+describe("hydration errors", () => {
+	test.each([
+		["HydrationSchemaError", new HydrationSchemaError("missing")],
+		[
+			"MissingHydrationSnapshotError",
+			new MissingHydrationSnapshotError("user"),
+		],
+	])("%s extends DiError", (name, error) => {
+		expect(error).toBeInstanceOf(DiError);
+		expect(error).toBeInstanceOf(Error);
+		expect(error.name).toBe(name);
+	});
+});
+
 describe("hydration", () => {
 	test("reads serializable snapshots from hydratable entities", () => {
 		const USER_STATE = createToken<Hydratable<UserSnapshot>>("USER_STATE");
@@ -81,8 +97,12 @@ describe("hydration", () => {
 		const container = createContainer();
 
 		expect(() => dehydrate({ container, schema })).toThrow(
+			HydrationSchemaError,
+		);
+		expect(() => dehydrate({ container, schema })).toThrow(
 			'Missing hydration token for key "user".',
 		);
+		expect(() => dehydrate({ container, schema })).toThrow(DiError);
 	});
 
 	test("propagates missing provider errors", () => {
@@ -143,7 +163,14 @@ describe("hydration", () => {
 				schema,
 				snapshot: {} as HydrationSnapshot<typeof schema>,
 			}),
-		).toThrow('Missing hydration token for key "user".');
+		).toThrow(HydrationSchemaError);
+		expect(() =>
+			hydrate({
+				container,
+				schema,
+				snapshot: {} as HydrationSnapshot<typeof schema>,
+			}),
+		).toThrow(DiError);
 	});
 
 	test("throws for a missing snapshot key", () => {
@@ -161,7 +188,14 @@ describe("hydration", () => {
 				schema,
 				snapshot: {} as HydrationSnapshot<typeof schema>,
 			}),
-		).toThrow('Missing hydration snapshot for key "user".');
+		).toThrow(MissingHydrationSnapshotError);
+		expect(() =>
+			hydrate({
+				container,
+				schema,
+				snapshot: {} as HydrationSnapshot<typeof schema>,
+			}),
+		).toThrow(DiError);
 	});
 
 	test("hydrates independent schemas for separate boundaries", () => {

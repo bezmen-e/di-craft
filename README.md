@@ -26,16 +26,58 @@ mise install
 bun install
 bun run ci
 bun run build:lib
-bun run build:docs
+bun run typecheck:lib
 bun run test:lib
+bun run benchmarks:quick
 bun run dev:docs
 ```
 
-The root Bun scripts delegate to the shared mise task graph.
+The root Bun scripts delegate to the shared mise task graph. Library tests run
+with Bun, while `typecheck:lib` covers the source, Node adapters, and tests with
+strict TypeScript settings, and `typecheck:docs` type-checks the documentation
+examples against the built package exports.
 
-GitHub Actions runs the same `mise run ci` pipeline for every pull request and
-push to `main`. The repository is small enough that always running the complete
-pipeline is clearer and safer than maintaining path-based skip logic.
+`bun run ci` is the same pipeline GitHub Actions runs on every pull request
+and push to `main`:
+
+- mise configuration formatting (`mise fmt --check`), Biome formatting and
+  linting;
+- TypeScript checks for the library, documentation examples, and benchmarks;
+- library tests (`bun test`) and benchmark runner/report tests;
+- Fallow dead-code and duplication checks;
+- a production library build (ESM bundles, declarations, Publint, ATTW) and a
+  Starlight documentation build with its link/SEO check.
+
+The repository is small enough that always running the complete pipeline is
+clearer and safer than maintaining path-based skip logic.
+
+## Dependency updates
+
+Dependency versions are exact-pinned in workspace manifests (internal
+`workspace:*` and `file:` links aside), so plain `bun update` only refreshes
+transitive dependencies within their allowed ranges. A three-day cooldown
+(`.npmrc` and `bunfig.toml`) protects against freshly published releases: Bun
+and npm refuse to resolve versions inside that window, and `bun outdated` marks
+them with `*`.
+
+```sh
+bun outdated --recursive
+bun update --recursive --latest --dry-run
+bun update --recursive --latest
+```
+
+report and rewrite every workspace manifest and the root, including exact pins
+— cooldown permitting. The isolated benchmarks workspace has its own lockfile
+and is updated separately. See [TOOLING.md](./TOOLING.md) for the layout and
+task commands.
+
+## Errors and disposal
+
+Public errors share the `DiError` base class, including the Next.js runtime,
+hydration, Node request-scope, and child-container parent errors. Container
+disposal runs hooks in reverse creation order and attempts every hook even
+when one fails: a single failure is rethrown as is, several are collected in
+an `AggregateError`. See the [disposal concepts](./docs/src/content/docs/concepts/disposal.mdx).
 
 ## Documentation deployment
 

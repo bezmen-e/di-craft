@@ -1,6 +1,21 @@
 import type { Token } from "../token";
 import type { InstanceRecord, Store } from "./types";
 
+// No failures return normally; one failure is rethrown as is; several become
+// an `AggregateError`, so every failure reaches the caller.
+const rethrowDisposeFailures = (failures: readonly unknown[]): void => {
+	if (failures.length === 1) {
+		throw failures[0];
+	}
+
+	if (failures.length > 1) {
+		throw new AggregateError(
+			failures,
+			`${failures.length} onDispose hooks failed during container disposal.`,
+		);
+	}
+};
+
 class StoreClass implements Store {
 	// Created on first write so containers that never cache skip the allocation.
 	private instances: Map<symbol, InstanceRecord> | undefined;
@@ -30,11 +45,20 @@ class StoreClass implements Store {
 
 		instances.clear();
 
+		const failures: unknown[] = [];
+
+		// One failing hook must not skip cleanup of the remaining resources.
 		for (const record of records) {
 			if (record.onDispose) {
-				await record.onDispose(record.value);
+				try {
+					await record.onDispose(record.value);
+				} catch (error) {
+					failures.push(error);
+				}
 			}
 		}
+
+		rethrowDisposeFailures(failures);
 	}
 }
 

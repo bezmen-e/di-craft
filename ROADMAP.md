@@ -40,16 +40,38 @@ live in [TOOLING.md](./TOOLING.md); user-facing changes are recorded in the
   now creates each release automatically with changelog-extracted notes under
   the same tag-versus-version guard as the Publish workflow.
 
+## Shipped since v0.0.36 (unreleased)
+
+- **Dependency refresh and tooling hygiene**: docs packages refreshed to Astro
+  7.5.1, Starlight 0.43.3, MDX 8.2.0 and starlight-typedoc 0.23.3; library
+  devDependencies to tsdown 0.23.10, `@types/bun` 1.4.5 and `@types/node`
+  26.6.12, plus transitive updates in the root lockfile. TypeScript stays on
+  6.0.3 and root tools that were still inside the cooldown (Biome, Fallow,
+  Wrangler, Changesets, fonts) are left for a follow-up update. Mise configs
+  are formatted with `mise fmt --check` in CI; hk schema pins follow the
+  installed hk 1.58.1; the changesets schema is aligned with the installed
+  `@changesets/config` 4.1.0; a duplicate benchmark install step was removed
+  from CI.
+- **Disposal semantics**: every `onDispose` hook is attempted even when one
+  fails; one failure is rethrown as is and several are collected in an
+  `AggregateError`. The disposal guide documents the semantics; tests cover
+  single, multiple, async, reentrant and idempotent disposal.
+- **Uniform error hierarchy**: `NextRuntimeError`, `HydrationSchemaError`,
+  `MissingHydrationSnapshotError` and `ContainerParentError` extend `DiError`;
+  the error table lists every class. Error names are passed explicitly so
+  they survive minification.
+- **Harden `createChildContainer`**: foreign `Container` implementations are
+  rejected with `ContainerParentError` instead of silently losing the parent
+  chain.
+- **Next.js request runner clarity**: the one-off runner is now
+  `runWithFreshRequestContainer` (and its options type
+  `RunWithFreshRequestContainerOptions`); the docs state that the React-cached
+  `getRequestContainer()` is never disposed by the adapter.
+- **Provider typing cleanup**: `AnyFactoryProvider` no longer uses `any` or a
+  lint suppression while keeping concrete providers assignable to `Provider`.
+
 ## P1 — The next month: reliability and trust
 
-- **Disposal semantics.** `AggregateError` when multiple dispose hooks fail; an
-  explicit decision on use-after-dispose (throw or documented behavior); tests
-  for both scenarios.
-- **Uniform error hierarchy.** Adapter and hydration errors (Next runtime
-  failures, hydration mismatches) inherit from `DiError` like the core errors
-  already do, so one root type covers every catch block.
-- **Harden `createChildContainer`** against foreign `Container` implementations
-  passed as the parent.
 - **Trust documentation.** A caution about `onDispose` in RSC render
   containers; an "async dependencies" section; an explanation of why the
   lifetime rules are strict; a troubleshooting page with an error table — the

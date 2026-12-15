@@ -9,6 +9,10 @@
  * @module
  */
 
+export {
+	HydrationSchemaError,
+	MissingHydrationSnapshotError,
+} from "./errors";
 export { dehydrate, hydrate } from "./hydration";
 export { createSnapshotBus } from "./snapshot-bus";
 export type {

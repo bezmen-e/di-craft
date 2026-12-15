@@ -12,6 +12,7 @@ import {
 } from "../registry";
 import { createResolver, type Resolver } from "../resolver";
 import type { Token } from "../token";
+import { ContainerParentError } from "./errors";
 import type { Container } from "./types";
 
 class ContainerClass implements Container {
@@ -93,7 +94,17 @@ export const createContainer = (
  * @throws `DuplicateProviderError` When the child providers contain the same
  * token more than once.
  */
+// The public Container type is structural, so createChildContainer must not
+// cast foreign implementations to ContainerClass: they would silently lose
+// their registry and resolver chain. `instanceof` keeps the check local to the
+// module that owns the class.
 export const createChildContainer = (
 	parent: Container,
 	providers: readonly Provider[] = [],
-): Container => new ContainerClass(providers, parent as ContainerClass);
+): Container => {
+	if (!(parent instanceof ContainerClass)) {
+		throw new ContainerParentError();
+	}
+
+	return new ContainerClass(providers, parent);
+};

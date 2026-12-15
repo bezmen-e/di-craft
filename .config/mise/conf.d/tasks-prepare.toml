@@ -5,6 +5,4 @@ sources = [".config/hk.pkl"]
 
 [tasks.prepare]
 description = "Prepare the monorepo"
-run = [
-	"mise run --no-deps prepare:git-hooks",
-]
+run = ["mise run --no-deps prepare:git-hooks"]

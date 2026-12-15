@@ -89,10 +89,10 @@ there; context flows through the explicit `runWithRequestContainer()` and
 a later Server Action container. It gives you a request container inside an
 explicit async scope that you create with `runWithRequestContainer()`.
 
-For simple Next.js Route Handlers and Server Actions, `runWithRequestContainer`
-from `di-craft/next/server` is usually enough. Reach for `di-craft/node` when
-nested Node async calls need to read the current request container with
-`getRequestContainer()`.
+For simple Next.js Route Handlers and Server Actions,
+`runWithFreshRequestContainer` from `di-craft/next/server` is usually enough.
+Reach for `di-craft/node` when nested Node async calls need to read the current
+request container with `getRequestContainer()`.
 
 For the full Next.js entry-point pattern, see
 [Share request scope with AsyncLocalStorage](/guides/nextjs/async-local-storage).

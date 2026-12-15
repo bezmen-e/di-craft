@@ -69,6 +69,11 @@ All library errors extend `DiError`:
 | `CircularDependencyError` | The provider graph contains a cycle |
 | `InvalidDependencyError` | A dependency declaration is missing or invalid |
 | `InvalidProviderError` | A scope, disposal hook, or override is invalid |
+| `ContainerParentError` | `createChildContainer` received a parent that was not created by `di-craft` |
+| `HydrationSchemaError` | A hydration schema contains a missing token |
+| `MissingHydrationSnapshotError` | A snapshot lacks a key required by the hydration schema |
+| `NextRuntimeError` | A server-only Next.js helper was used in a browser runtime |
+| `NodeRequestScopeError` | A Node request container was read outside its active scope |
 
 <Aside type="tip" title="Resolve synchronously">
 	`di-craft` has no `getAsync`. Initialize async resources first and register the

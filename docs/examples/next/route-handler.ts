@@ -3,7 +3,7 @@ import { createNextDi } from "di-craft/next/server";
 
 type RequestCache = <T>(factory: () => T) => () => T;
 
-// Route Handlers use `runWithRequestContainer`, so this example does not rely
+// Route Handlers use `runWithFreshRequestContainer`, so this example does not rely
 // on React request memoization. In a real Next app, pass `cache` from "react".
 const requestCache: RequestCache = (factory) => factory;
 
@@ -26,7 +26,7 @@ class UsersService {
 const REQUEST_CONTEXT = createToken<RequestContext>("REQUEST_CONTEXT");
 const USERS_SERVICE = createToken<UsersService>("USERS_SERVICE");
 
-const { runWithRequestContainer } = createNextDi({
+const { runWithFreshRequestContainer } = createNextDi({
 	cache: requestCache,
 	providers: [
 		provideFactory(USERS_SERVICE, {
@@ -40,7 +40,7 @@ const { runWithRequestContainer } = createNextDi({
 export const GET = async (request: Request): Promise<Response> => {
 	// This is a fresh explicit scope for the Route Handler. It is not the same
 	// container created during a Page/RSC render.
-	return runWithRequestContainer({
+	return runWithFreshRequestContainer({
 		providers: [
 			provideValue(REQUEST_CONTEXT, {
 				requestId: request.headers.get("x-request-id") ?? crypto.randomUUID(),

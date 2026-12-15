@@ -12,23 +12,20 @@ run = "biome check ."
 
 [tasks."lint:fallow"]
 description = "Check dead code and duplication with Fallow"
-run = [
-	{ task = "lint:fallow:dead-code" },
-	{ task = "lint:fallow:dupes" },
-]
+run = [{ task = "lint:fallow:dead-code" }, { task = "lint:fallow:dupes" }]
 
 [tasks."lint:fallow:dead-code"]
 description = "Check root and benchmark dead code with Fallow"
 run = [
-	"fallow dead-code --config .config/fallow.toml --fail-on-issues",
-	"mise run //benchmarks:lint:fallow:dead-code",
+  "fallow dead-code --config .config/fallow.toml --fail-on-issues",
+  "mise run //benchmarks:lint:fallow:dead-code",
 ]
 
 [tasks."lint:fallow:dupes"]
 description = "Check root and benchmark duplication with Fallow"
 run = [
-	"fallow dupes --config .config/fallow.toml --fail-on-issues",
-	"mise run //benchmarks:lint:fallow:dupes",
+  "fallow dupes --config .config/fallow.toml --fail-on-issues",
+  "mise run //benchmarks:lint:fallow:dupes",
 ]
 
 [tasks."lint:fallow:fix:preview"]
@@ -64,18 +61,23 @@ run = "mise run //docs:typecheck"
 description = "Type check comparative benchmarks"
 run = "mise run //benchmarks:typecheck"
 
+[tasks."fmt:mise"]
+description = "Check mise configuration formatting"
+run = "mise fmt --check"
+
 [tasks.ci]
 description = "Run all CI checks"
 run = [
-	{ task = "format:check" },
-	{ task = "typecheck:lib" },
-	{ task = "typecheck:docs" },
-	{ task = "typecheck:benchmarks" },
-	{ task = "test:lib" },
-	{ task = "test:benchmarks" },
-	{ task = "lint:fallow" },
-	{ task = "build:lib" },
-	{ task = "build:docs" },
+  { task = "fmt:mise" },
+  { task = "format:check" },
+  { task = "typecheck:lib" },
+  { task = "typecheck:docs" },
+  { task = "typecheck:benchmarks" },
+  { task = "test:lib" },
+  { task = "test:benchmarks" },
+  { task = "lint:fallow" },
+  { task = "build:lib" },
+  { task = "build:docs" },
 ]
 
 [tasks.checks]
@@ -84,8 +86,4 @@ run = [{ task = "ci" }]
 
 [tasks.validate]
 description = "Run auto-fixes followed by the full quality pipeline"
-run = [
-	{ task = "prepare" },
-	{ task = "format" },
-	{ task = "ci" },
-]
+run = [{ task = "prepare" }, { task = "format" }, { task = "ci" }]

@@ -5,9 +5,10 @@ import { DiError } from "../error";
  */
 export class MissingProviderError extends DiError {
 	constructor(tokenName: string) {
-		super(`Provider for token "${tokenName}" is not registered`);
-
-		this.name = "MissingProviderError";
+		super(
+			`Provider for token "${tokenName}" is not registered`,
+			"MissingProviderError",
+		);
 	}
 }
 
@@ -16,9 +17,7 @@ export class MissingProviderError extends DiError {
  */
 export class InvalidDependencyError extends DiError {
 	constructor(dependencyKey: string) {
-		super(`Invalid dependency "${dependencyKey}"`);
-
-		this.name = "InvalidDependencyError";
+		super(`Invalid dependency "${dependencyKey}"`, "InvalidDependencyError");
 	}
 }
 
@@ -27,8 +26,9 @@ export class InvalidDependencyError extends DiError {
  */
 export class CircularDependencyError extends DiError {
 	constructor(tokenNames: string[]) {
-		super(`Circular dependency detected: ${tokenNames.join(" -> ")}`);
-
-		this.name = "CircularDependencyError";
+		super(
+			`Circular dependency detected: ${tokenNames.join(" -> ")}`,
+			"CircularDependencyError",
+		);
 	}
 }

@@ -1,6 +1,13 @@
 import { describe, expect, test } from "bun:test";
 
-import { createToken, provideFactory, provideValue, Scopes } from "../../index";
+import {
+	createToken,
+	DiError,
+	provideFactory,
+	provideValue,
+	Scopes,
+} from "../../index";
+import { NextRuntimeError } from "./errors";
 import {
 	createNextDi,
 	dehydrate,
@@ -143,6 +150,45 @@ describe("next/server", () => {
 		expect(calls).toBe(2);
 	});
 
+	test("never shares the cached render container with fresh request runs", async () => {
+		const REQUEST_STATE = createToken<{ readonly id: number }>("REQUEST_STATE");
+		let calls = 0;
+
+		const di = createNextDi({
+			cache: requestCache,
+			providers: [
+				provideFactory(REQUEST_STATE, {
+					scope: Scopes.Scoped,
+					useFactory: () => {
+						calls += 1;
+
+						return { id: calls };
+					},
+				}),
+			],
+		});
+
+		const renderContainer = di.getRequestContainer();
+		const renderState = renderContainer.get(REQUEST_STATE);
+		const seen: Array<{ readonly id: number }> = [];
+
+		await di.runWithFreshRequestContainer({
+			run: (container) => {
+				seen.push(container.get(REQUEST_STATE));
+			},
+		});
+
+		await di.runWithFreshRequestContainer({
+			run: (container) => {
+				seen.push(container.get(REQUEST_STATE));
+			},
+		});
+
+		expect(seen[0]).not.toBe(renderState);
+		expect(seen[0]).not.toBe(seen[1]);
+		expect(renderContainer.get(REQUEST_STATE)).toBe(renderState);
+	});
+
 	test("runs work with a disposable request container", async () => {
 		const RESOURCE = createToken<{ readonly id: number }>("RESOURCE");
 
@@ -160,7 +206,7 @@ describe("next/server", () => {
 			],
 		});
 
-		const result = await di.runWithRequestContainer({
+		const result = await di.runWithFreshRequestContainer({
 			run: (container) => container.get(RESOURCE).id,
 		});
 
@@ -186,7 +232,7 @@ describe("next/server", () => {
 		});
 
 		await expect(
-			di.runWithRequestContainer({
+			di.runWithFreshRequestContainer({
 				run: (container) => {
 					container.get(RESOURCE);
 
@@ -232,7 +278,7 @@ describe("next/server", () => {
 				context === "preview" ? [] : [provideValue(TIMELINE, "full timeline")],
 		});
 
-		await di.runWithRequestContainer({
+		await di.runWithFreshRequestContainer({
 			context: "preview",
 			run: async (container) => {
 				expect(container.has(TIMELINE)).toBe(false);
@@ -260,6 +306,14 @@ describe("next/server", () => {
 		expect(seen).toEqual([undefined]);
 	});
 
+	test("NextRuntimeError extends DiError", () => {
+		const error = new NextRuntimeError("browser");
+
+		expect(error).toBeInstanceOf(DiError);
+		expect(error).toBeInstanceOf(Error);
+		expect(error.name).toBe("NextRuntimeError");
+	});
+
 	test("throws when imported server helper is used in a browser runtime", () => {
 		const descriptor = Object.getOwnPropertyDescriptor(globalThis, "window");
 
@@ -269,6 +323,11 @@ describe("next/server", () => {
 		});
 
 		try {
+			expect(() =>
+				createNextDi({
+					cache: requestCache,
+				}),
+			).toThrow(NextRuntimeError);
 			expect(() =>
 				createNextDi({
 					cache: requestCache,

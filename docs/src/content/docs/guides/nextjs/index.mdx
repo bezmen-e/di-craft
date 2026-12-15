@@ -12,7 +12,7 @@ server container into the browser.
 | Next.js boundary | Use | Lifetime |
 | --- | --- | --- |
 | Server Components and nested RSC | `di-craft/next/server` with React `cache` | One container per render pass |
-| Route Handlers and Server Actions | `runWithRequestContainer()` | One explicitly disposed container per callback |
+| Route Handlers and Server Actions | `runWithFreshRequestContainer()` | One explicitly disposed container per callback |
 | Deep Node.js async calls | `di-craft/node` | One `AsyncLocalStorage` scope per callback |
 | Client Components | `di-craft/next/client` | A separate client container restored from serializable state |
 

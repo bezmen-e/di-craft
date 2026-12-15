@@ -3,7 +3,7 @@ import { createNextDi } from "di-craft/next/server";
 
 type RequestCache = <T>(factory: () => T) => () => T;
 
-// Server Actions use `runWithRequestContainer`, so this example does not rely
+// Server Actions use `runWithFreshRequestContainer`, so this example does not rely
 // on React request memoization. In a real Next app, pass `cache` from "react".
 const requestCache: RequestCache = (factory) => factory;
 
@@ -26,7 +26,7 @@ class AuditLog {
 const ACTOR = createToken<Actor>("ACTOR");
 const AUDIT_LOG = createToken<AuditLog>("AUDIT_LOG");
 
-const { runWithRequestContainer } = createNextDi({
+const { runWithFreshRequestContainer } = createNextDi({
 	cache: requestCache,
 	providers: [
 		provideFactory(AUDIT_LOG, {
@@ -42,7 +42,7 @@ export const saveUserAction = async (formData: FormData): Promise<string> => {
 
 	// This is a fresh explicit scope for the Server Action. It is not the same
 	// container created during a Page/RSC render.
-	return runWithRequestContainer({
+	return runWithFreshRequestContainer({
 		providers: [
 			provideValue(ACTOR, {
 				id: String(formData.get("actorId") ?? "anonymous"),
