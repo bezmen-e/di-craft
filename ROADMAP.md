@@ -49,9 +49,8 @@ live in [TOOLING.md](./TOOLING.md); user-facing changes are recorded in the
   6.0.3 and root tools that were still inside the cooldown (Biome, Fallow,
   Wrangler, Changesets, fonts) are left for a follow-up update. Mise configs
   are formatted with `mise fmt --check` in CI; hk schema pins follow the
-  installed hk 1.58.1; the changesets schema is aligned with the installed
-  `@changesets/config` 4.1.0; a duplicate benchmark install step was removed
-  from CI.
+  installed hk 1.58.1; and the changesets schema is aligned with the installed
+  `@changesets/config` 4.1.0.
 - **Disposal semantics**: every `onDispose` hook is attempted even when one
   fails; one failure is rethrown as is and several are collected in an
   `AggregateError`. The disposal guide documents the semantics; tests cover
