@@ -74,8 +74,8 @@ live in [TOOLING.md](./TOOLING.md); user-facing changes are recorded in the
   checks in Fallow (`core` → `hydration` → adapters); hk runs the Fallow audit
   on pre-push.
 - **Tooling**: mise installs `jq`; local override template; benchmark
-  `report`/`chart` tasks take typed `usage` arguments. Evaluated Karkas-style
-  Vite+, Nub, APM, and Fallow coverage-aware health; see TOOLING.md.
+  `report`/`chart` tasks take typed `usage` arguments; advisory
+  `mise run lint:fallow:health` reports complexity hotspots without gating.
 
 ## P1 — The next month: reliability and trust
 

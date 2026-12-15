@@ -115,7 +115,7 @@ The trusted publisher on npmjs.com is bound to `publish.yaml`, so publishing
 must stay in that workflow: the publish job keeps `id-token` isolated from the
 build, from third-party release tooling, and from every push to `main`.
 
-## CI quality gates and evaluated tools
+## CI quality gates
 
 - **Coverage.** `mise run test:coverage` runs `bun test --coverage` with text
   and LCOV reporters into `.var/coverage/` and enforces floors with
@@ -127,22 +127,14 @@ build, from third-party release tooling, and from every push to `main`.
   to the job summary.
 - **Fallow audit.** `mise run lint:fallow:audit` gates introduced findings in
   changed files (`audit --base`, `new-only` attribution); `mise run lint:fallow`
-  also runs `fallow architecture --boundaries`, which replaces a Steiger-style
-  architecture linter here: `core` imports nothing above it, `hydration` may
-  import `core`, Node may import `core`, Next may import `core` and
-  `hydration`. hk pre-push runs the changed-file audit.
+  also runs `fallow architecture --boundaries`: `core` imports nothing above
+  it, `hydration` may import `core`, Node may import `core`, Next may import
+  `core` and `hydration`. hk pre-push runs the changed-file audit.
 - **Fallow health.** Not in CI yet: `fallow health --complexity` is advisory
   for now because coverage-aware CRAP needs per-function coverage maps
   (Istanbul/V8), which neither Bun LCOV nor a simple conversion provides. Run
   `mise run lint:fallow:health` (or `fallow health --config .config/fallow.toml
   --complexity`) locally to inspect the complexity hotspots.
-- **Vite+ / Nub / APM.** Evaluated and not adopted for this repository: Vite+
-  (oxfmt/oxlint/Vitest) adds a frontend toolchain while this project already
-  uses Biome and Bun tests; Nub would replace Bun as package manager and expects
-  a pnpm lockfile; APM would replace the existing `skills-lock.json` skill
-  copies. The useful ideas adopted from Karkas are the mise `jq` tool, local
-  overrides template, coverage/audit artifacts, and Fallow architecture zones.
-
 ## Benchmarks
 
 The `benchmarks/` workspace compares `di-craft` with six DI subjects using the
