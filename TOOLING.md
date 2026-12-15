@@ -12,7 +12,7 @@ development workflow. Public library documentation lives under `docs/`.
 | Biome                     | Formatting, linting, imports, and safe code actions                   |
 | TypeScript                | Library, adapter, test, and docs type-checking                        |
 | hk                        | Fast checks and Git hooks backed by mise tasks                        |
-| Fallow                    | Dead-code, dependency, and duplicate-code analysis                    |
+| Fallow                    | Dead code, duplication, layer boundaries, and change audits           |
 | tsdown                    | ESM bundles, declarations, Publint, and ATTW                          |
 | Astro, Starlight, TypeDoc | Documentation site and API reference                                  |
 | Tinybench                 | Comparative benchmark measurements under `benchmarks/`                |
@@ -36,14 +36,17 @@ bun install
 
 Everyday commands:
 
-| Command             | Purpose                                     |
-| ------------------- | ------------------------------------------- |
-| `mise run check`    | Run the hk check pipeline                   |
-| `mise run fix`      | Apply supported formatting and lint fixes   |
-| `mise run validate` | Apply fixes, then run the complete pipeline |
-| `mise run ci`       | Run the same non-mutating checks as CI      |
-| `mise fmt --all`    | Format every mise config after editing them |
-| `mise tasks ls`     | List available root and workspace tasks     |
+| Command                             | Purpose                                         |
+| ----------------------------------- | ----------------------------------------------- |
+| `mise run check`                    | Run the hk check pipeline                       |
+| `mise run fix`                      | Apply supported formatting and lint fixes       |
+| `mise run validate`                 | Apply fixes, then run the complete pipeline     |
+| `mise run ci`                       | Run the same non-mutating checks as CI          |
+| `mise fmt --all`                    | Format every mise config after editing them     |
+| `mise run test:coverage`            | Run library tests with LCOV and coverage floors |
+| `mise run lint:fallow:audit`        | Audit the branch diff against origin/main       |
+| `mise run lint:fallow:architecture` | Check core → hydration → adapter layers         |
+| `mise tasks ls`                     | List available root and workspace tasks         |
 
 Run a workspace directly when narrowing the feedback loop:
 
@@ -60,17 +63,26 @@ mise run //docs:build
 - `mise.toml` and `.config/mise/`: tools and repository workflows;
 - `mise fmt --check` (task `fmt:mise`): verifies the formatting of every mise
   config and runs as the first step of `mise run ci`;
-- `packages/di-craft/mise.toml`: library checks, tests, and builds;
+- `.config/mise/conf.d/local.toml.example`: machine-local override template;
+  `mise run prepare` copies it to gitignored `mise.local.toml` when missing;
+- `packages/di-craft/mise.toml`: library checks, tests, coverage, and builds;
+- `scripts/check-coverage.ts`: enforces line and function coverage floors from
+  the Bun LCOV report (defaults: 99.8% lines, 95% functions — the observed
+  baseline);
+- `scripts/fallow-audit.sh`: Fallow change audit against the PR base or
+  `origin/main`; never the feature upstream;
 - `docs/mise.toml`: documentation tasks;
 - `benchmarks/mise.toml`: comparative benchmark install, validation, and runs;
 - `biome.json`: repository formatting and linting policy;
 - `.npmrc` and `bunfig.toml`: 3-day cooldown before installing newly
   published dependency versions (`min-release-age`, `minimumReleaseAge`);
 - `.config/hk.pkl`: local checks and Git hooks;
-- `.config/fallow.toml`: repository analysis scope;
+- `.config/fallow.toml`: repository analysis scope, duplicate policy, and
+  layer `boundaries` (core, hydration, node-adapter, next-adapter);
 - `.changeset/`: pending changesets and the Changesets config;
 - `packages/di-craft/tsdown.config.ts`: published package artifacts;
-- `.github/workflows/`: CI, releases, and documentation deployment.
+- `.github/workflows/`: CI (including coverage and Fallow audit reports),
+  releases, and documentation deployment.
 
 ## Releases
 
@@ -102,6 +114,34 @@ Publish workflow:
 The trusted publisher on npmjs.com is bound to `publish.yaml`, so publishing
 must stay in that workflow: the publish job keeps `id-token` isolated from the
 build, from third-party release tooling, and from every push to `main`.
+
+## CI quality gates and evaluated tools
+
+- **Coverage.** `mise run test:coverage` runs `bun test --coverage` with text
+  and LCOV reporters into `.var/coverage/` and enforces floors with
+  `scripts/check-coverage.ts`. Bun's `bunfig.toml` `coverageThreshold` is not
+  applied when coverage is enabled via CLI flags, and Bun LCOV has only file
+  totals (no per-function `FN`/`FNDA` records), so the floor script and CRAP
+  scoring work off those totals only. CI uploads `.var/coverage/` and
+  `.var/fallow/` as the `quality-reports` artifact and writes a short summary
+  to the job summary.
+- **Fallow audit.** `mise run lint:fallow:audit` gates introduced findings in
+  changed files (`audit --base`, `new-only` attribution); `mise run lint:fallow`
+  also runs `fallow architecture --boundaries`, which replaces a Steiger-style
+  architecture linter here: `core` imports nothing above it, `hydration` may
+  import `core`, Node may import `core`, Next may import `core` and
+  `hydration`. hk pre-push runs the changed-file audit.
+- **Fallow health.** Not in CI yet: `fallow health --complexity` is advisory
+  for now because coverage-aware CRAP needs per-function coverage maps
+  (Istanbul/V8), which neither Bun LCOV nor a simple conversion provides. Run
+  `fallow health --config .config/fallow.toml --complexity` locally to inspect
+  the complexity hotspots.
+- **Vite+ / Nub / APM.** Evaluated and not adopted for this repository: Vite+
+  (oxfmt/oxlint/Vitest) adds a frontend toolchain while this project already
+  uses Biome and Bun tests; Nub would replace Bun as package manager and expects
+  a pnpm lockfile; APM would replace the existing `skills-lock.json` skill
+  copies. The useful ideas adopted from Karkas are the mise `jq` tool, local
+  overrides template, coverage/audit artifacts, and Fallow architecture zones.
 
 ## Benchmarks
 

@@ -7,12 +7,16 @@ http_retries = 6
 [tools]
 bun = "1.4.2"
 hk = "1.58.1"
+jq = "latest"
 
 [task_config]
 dir = "{{ config_root }}"
 
 [env]
-'_'.path = ["{{ config_root }}/node_modules/.bin", "{{ env.HOME }}/.local/bin"]
+# Prepend only the repository binaries. Do not prepend ~/.local/bin here: it
+# can contain a user-installed tool with the same name as a mise-managed one
+# (for example hk 2.x), shadowing the pinned version in tasks.
+'_'.path = ["{{ config_root }}/node_modules/.bin"]
 HK_PKL_BACKEND = "pklr"
 HK_MISE = 1
 

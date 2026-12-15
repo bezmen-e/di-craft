@@ -68,6 +68,13 @@ live in [TOOLING.md](./TOOLING.md); user-facing changes are recorded in the
   `getRequestContainer()` is never disposed by the adapter.
 - **Provider typing cleanup**: `AnyFactoryProvider` no longer uses `any` or a
   lint suppression while keeping concrete providers assignable to `Provider`.
+- **CI quality gates**: library coverage via Bun LCOV with line/function
+  floors and CI artifact + job summary; Fallow change audit against the PR
+  base; CI Fallow report artifact; layer boundary checks in Fallow
+  (`core` → `hydration` → adapters); hk runs the Fallow audit on pre-push.
+- **Tooling**: mise installs `jq`; local override template; benchmark
+  `report`/`chart` tasks take typed `usage` arguments. Evaluated Karkas-style
+  Vite+, Nub, APM, and Fallow coverage-aware health; see TOOLING.md.
 
 ## P1 — The next month: reliability and trust
 
@@ -79,10 +86,9 @@ live in [TOOLING.md](./TOOLING.md); user-facing changes are recorded in the
   docs site with worked, type-checked walkthroughs: Next.js App Router (RSC,
   request containers, hydration with the snapshot bus) and Node HTTP.
 - **Community files.** CONTRIBUTING.md plus issue and pull request templates.
-- **CI quality gates**, as promised in TOOLING.md: coverage through Bun LCOV
-  retained by CI with thresholds starting from the observed baseline; package
-  size budgets for the npm tarball and public entry points, gated against a
-  recorded baseline instead of an arbitrary universal limit.
+- **Package size budgets**, as promised in TOOLING.md: npm tarball and public
+  entry-point size baselines. (Coverage and changed-code Fallow gates are in
+  place; package size budgets remain open.)
 
 ## P2 — The quarter: feature development
 

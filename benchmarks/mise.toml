@@ -60,8 +60,24 @@ run = "bun run bench:public"
 
 [tasks.report]
 description = "Render a benchmark result as Markdown"
-run = "bun run bench:report --"
+usage = '''
+arg "<result>" help="Path to a recorded benchmark result JSON"
+flag "-w --write" help="Write the rendered report back to benchmarks/README.md"
+'''
+run = '''
+args=(-- "${usage_result?}")
+[ "{{ usage.write }}" = "true" ] && args+=(--write)
+bun run bench:report "${args[@]}"
+'''
 
 [tasks.chart]
 description = "Render a benchmark result as the docs SVG chart"
-run = "bun run bench:chart --"
+usage = '''
+arg "<result>" help="Path to a recorded benchmark result JSON"
+flag "-o --out <path>" help="Output SVG path (defaults to docs/src/assets/performance-chart.svg)"
+'''
+run = '''
+args=(-- "${usage_result?}")
+[ -n "{{ usage.out }}" ] && args+=(--out "{{ usage.out }}")
+bun run bench:chart "${args[@]}"
+'''

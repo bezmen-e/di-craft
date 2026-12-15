@@ -5,6 +5,8 @@ entry = [
 	"docs/src/styles/global.css",
 	"docs/scripts/check-seo.mjs",
 	"docs/scripts/typedoc-seo.mjs",
+	# Run from mise tasks, not imported by application code.
+	"scripts/check-coverage.ts",
 ]
 
 ignoreDependencies = [
@@ -30,3 +32,17 @@ ignore = [
 	"packages/di-craft/src/**/*.test.ts",
 ]
 ignoreImports = true
+
+[boundaries]
+zones = [
+	{ name = "core", patterns = ["packages/di-craft/src/core/**"] },
+	{ name = "hydration", patterns = ["packages/di-craft/src/hydration/**"] },
+	{ name = "node-adapter", patterns = ["packages/di-craft/src/adapters/node/**"] },
+	{ name = "next-adapter", patterns = ["packages/di-craft/src/adapters/next/**"] },
+]
+rules = [
+	{ from = "core", allow = [] },
+	{ from = "hydration", allow = ["core"] },
+	{ from = "node-adapter", allow = ["core"] },
+	{ from = "next-adapter", allow = ["core", "hydration"] },
+]

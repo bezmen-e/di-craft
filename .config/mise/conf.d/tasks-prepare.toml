@@ -3,6 +3,17 @@ description = "Install hk Git hooks"
 run = "hk install --mise"
 sources = [".config/hk.pkl"]
 
+[tasks."prepare:local-overrides"]
+description = "Create mise.local.toml from the example when missing"
+run = """
+if [ ! -f mise.local.toml ]; then
+  sed '/^#/d' .config/mise/conf.d/local.toml.example > mise.local.toml
+fi
+"""
+
 [tasks.prepare]
 description = "Prepare the monorepo"
-run = ["mise run --no-deps prepare:git-hooks"]
+run = [
+  "mise run --no-deps prepare:git-hooks",
+  "mise run --no-deps prepare:local-overrides",
+]

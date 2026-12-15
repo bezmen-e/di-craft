@@ -21,7 +21,7 @@ local typecheckExamples = new Step {
 
 local fallow = new Step {
   glob = projectFiles
-  check = "fallow --config .config/fallow.toml --skip health --fail-on-issues --format json --quiet >/dev/null"
+  check = "bash scripts/fallow-audit.sh >/dev/null"
 }
 
 local hygieneSteps = new Mapping<String, Step> {

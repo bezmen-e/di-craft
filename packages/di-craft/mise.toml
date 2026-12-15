@@ -34,6 +34,10 @@ run = "tsc --noEmit -p tsconfig/src.json && tsc --noEmit -p tsconfig/node.json &
 description = "Run di-craft tests"
 run = "bun test"
 
+[tasks."test:coverage"]
+description = "Run di-craft tests with LCOV coverage and floor check"
+run = "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir={{ vars.repo_root }}/.var/coverage && bun {{ vars.repo_root }}/scripts/check-coverage.ts {{ vars.repo_root }}/.var/coverage/lcov.info"
+
 [tasks.build]
 description = "Build di-craft with tsdown"
 run = "tsdown"

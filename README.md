@@ -44,9 +44,21 @@ and push to `main`:
   linting;
 - TypeScript checks for the library, documentation examples, and benchmarks;
 - library tests (`bun test`) and benchmark runner/report tests;
-- Fallow dead-code and duplication checks;
+- coverage with Bun LCOV and line/function floors (reports kept as the
+  `quality-reports` CI artifact and a job-summary excerpt);
+- Fallow dead-code, duplication, architecture boundaries (`core` →
+  `hydration` → adapters), and a change audit against the PR base;
 - a production library build (ESM bundles, declarations, Publint, ATTW) and a
   Starlight documentation build with its link/SEO check.
+
+Useful focused commands:
+
+```sh
+bun run test:coverage            # Bun LCOV + floors (defaults 99.8% lines, 95% functions)
+mise run lint:fallow:audit       # Fallow findings introduced vs origin/main
+mise run lint:fallow:architecture # layer boundary check
+mise run prepare                 # hooks + mise.local.toml template
+```
 
 The repository is small enough that always running the complete pipeline is
 clearer and safer than maintaining path-based skip logic.

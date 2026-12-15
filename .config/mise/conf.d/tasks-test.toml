@@ -2,6 +2,10 @@
 description = "Run package tests"
 run = "mise run //packages/di-craft:test"
 
+[tasks."test:coverage"]
+description = "Run di-craft tests with LCOV coverage and floor check"
+run = "mise run //packages/di-craft:test:coverage"
+
 [tasks."test:benchmarks"]
 description = "Run benchmark adapter and reporting tests"
 run = "mise run //benchmarks:test"

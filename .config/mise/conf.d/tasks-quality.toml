@@ -11,8 +11,16 @@ description = "Lint the whole workspace"
 run = "biome check ."
 
 [tasks."lint:fallow"]
-description = "Check dead code and duplication with Fallow"
-run = [{ task = "lint:fallow:dead-code" }, { task = "lint:fallow:dupes" }]
+description = "Check dead code, duplication, and layer boundaries with Fallow"
+run = [
+  { task = "lint:fallow:dead-code" },
+  { task = "lint:fallow:dupes" },
+  { task = "lint:fallow:architecture" },
+]
+
+[tasks."lint:fallow:audit"]
+description = "Audit changes against the target/default branch with Fallow"
+run = "mkdir -p .var/fallow && bash scripts/fallow-audit.sh > .var/fallow/audit.json"
 
 [tasks."lint:fallow:dead-code"]
 description = "Check root and benchmark dead code with Fallow"
@@ -27,6 +35,10 @@ run = [
   "fallow dupes --config .config/fallow.toml --fail-on-issues",
   "mise run //benchmarks:lint:fallow:dupes",
 ]
+
+[tasks."lint:fallow:architecture"]
+description = "Check architecture layer boundaries with Fallow"
+run = "fallow architecture --boundaries --config .config/fallow.toml --fail-on-issues"
 
 [tasks."lint:fallow:fix:preview"]
 description = "Preview Fallow unused-export and dependency fixes"
@@ -74,7 +86,9 @@ run = [
   { task = "typecheck:docs" },
   { task = "typecheck:benchmarks" },
   { task = "test:lib" },
+  { task = "test:coverage" },
   { task = "test:benchmarks" },
+  { task = "lint:fallow:audit" },
   { task = "lint:fallow" },
   { task = "build:lib" },
   { task = "build:docs" },

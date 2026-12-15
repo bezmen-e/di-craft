@@ -33,6 +33,7 @@
 		"prepare": "mise run --no-deps prepare",
 		"preview:docs": "mise run preview:docs",
 		"test:lib": "mise run test:lib",
+		"test:coverage": "mise run test:coverage",
 		"typecheck:docs": "mise run typecheck:docs",
 		"typecheck:lib": "mise run typecheck:lib"
 	},
