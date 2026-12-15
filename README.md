@@ -54,7 +54,7 @@ and push to `main`:
 Useful focused commands:
 
 ```sh
-bun run test:coverage            # Bun LCOV + floors (defaults 99.8% lines, 95% functions)
+bun run test:coverage            # Bun LCOV + floors (defaults 95% lines, 90% functions)
 mise run lint:fallow:audit       # Fallow findings introduced vs origin/main
 mise run lint:fallow:architecture # layer boundary check
 mise run prepare                 # hooks + mise.local.toml template

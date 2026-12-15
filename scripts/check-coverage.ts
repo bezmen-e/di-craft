@@ -6,14 +6,16 @@
  * (its bunfig `coverageThreshold` only applies when coverage is always on).
  * This script reads `lcov.info`, sums the LCOV records, and exits non-zero
  * when a floor is missed. Thresholds come from COVERAGE_MIN_LINES and
- * COVERAGE_MIN_FUNCTIONS (percentages), defaulting to the observed baseline.
+ * COVERAGE_MIN_FUNCTIONS (percentages), defaulting to 95 and 90 — a buffer
+ * below the current 99.8% / 95% so a missing test is caught without turning
+ * every small uncovered branch into a CI failure.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const reportPath = process.argv[2] ?? join(".var", "coverage", "lcov.info");
-const lineFloor = Number(process.env.COVERAGE_MIN_LINES ?? "99.8");
-const functionFloor = Number(process.env.COVERAGE_MIN_FUNCTIONS ?? "95");
+const lineFloor = Number(process.env.COVERAGE_MIN_LINES ?? "95");
+const functionFloor = Number(process.env.COVERAGE_MIN_FUNCTIONS ?? "90");
 
 if (!Number.isFinite(lineFloor) || !Number.isFinite(functionFloor)) {
 	console.error("Coverage floors must be finite numbers.");

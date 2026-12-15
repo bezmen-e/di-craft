@@ -67,8 +67,8 @@ mise run //docs:build
   `mise run prepare` copies it to gitignored `mise.local.toml` when missing;
 - `packages/di-craft/mise.toml`: library checks, tests, coverage, and builds;
 - `scripts/check-coverage.ts`: enforces line and function coverage floors from
-  the Bun LCOV report (defaults: 99.8% lines, 95% functions — the observed
-  baseline);
+  the Bun LCOV report (defaults: 95% lines, 90% functions — a buffer below
+  the current 99.8% / 95%);
 - `scripts/fallow-audit.sh`: Fallow change audit against the PR base or
   `origin/main`; never the feature upstream;
 - `docs/mise.toml`: documentation tasks;
