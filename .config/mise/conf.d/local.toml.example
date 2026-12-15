@@ -1,3 +1,0 @@
-# Machine-local overrides. Copy this file to mise.local.toml (gitignored).
-[env]
-# MISE_GITHUB_TOKEN = "ghp_example"

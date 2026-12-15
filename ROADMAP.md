@@ -69,13 +69,9 @@ live in [TOOLING.md](./TOOLING.md); user-facing changes are recorded in the
 - **Provider typing cleanup**: `AnyFactoryProvider` no longer uses `any` or a
   lint suppression while keeping concrete providers assignable to `Provider`.
 - **CI quality gates**: library coverage via Bun LCOV with line/function
-  floors (95% lines, 90% functions) and CI artifact + job summary; Fallow
-  change audit against the PR base; CI Fallow report artifact; layer boundary
-  checks in Fallow (`core` → `hydration` → adapters); hk runs the Fallow audit
-  on pre-push.
-- **Tooling**: mise installs `jq`; local override template; benchmark
-  `report`/`chart` tasks take typed `usage` arguments; advisory
-  `mise run lint:fallow:health` reports complexity hotspots without gating.
+  floors (95% lines, 90% functions); Fallow change audit against the PR base;
+  layer boundary checks in Fallow (`core` → `hydration` → adapters); hk runs
+  the Fallow audit on pre-push.
 
 ## P1 — The next month: reliability and trust
 

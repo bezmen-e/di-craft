@@ -44,8 +44,7 @@ and push to `main`:
   linting;
 - TypeScript checks for the library, documentation examples, and benchmarks;
 - library tests (`bun test`) and benchmark runner/report tests;
-- coverage with Bun LCOV and line/function floors (reports kept as the
-  `quality-reports` CI artifact and a job-summary excerpt);
+- coverage via Bun LCOV with line/function floors (defaults 95% / 90%);
 - Fallow dead-code, duplication, architecture boundaries (`core` →
   `hydration` → adapters), and a change audit against the PR base;
 - a production library build (ESM bundles, declarations, Publint, ATTW) and a
@@ -54,10 +53,9 @@ and push to `main`:
 Useful focused commands:
 
 ```sh
-bun run test:coverage            # Bun LCOV + floors (defaults 95% lines, 90% functions)
-mise run lint:fallow:audit       # Fallow findings introduced vs origin/main
+bun run test:coverage             # Bun LCOV + floors (95% lines, 90% functions)
+mise run lint:fallow:audit        # Fallow findings introduced vs origin/main
 mise run lint:fallow:architecture # layer boundary check
-mise run prepare                 # hooks + mise.local.toml template
 ```
 
 The repository is small enough that always running the complete pipeline is

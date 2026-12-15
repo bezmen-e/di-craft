@@ -20,7 +20,7 @@ run = [
 
 [tasks."lint:fallow:audit"]
 description = "Audit changes against the target/default branch with Fallow"
-run = "mkdir -p .var/fallow && bash scripts/fallow-audit.sh > .var/fallow/audit.json"
+run = "bash scripts/fallow-audit.sh"
 
 [tasks."lint:fallow:dead-code"]
 description = "Check root and benchmark dead code with Fallow"
@@ -35,10 +35,6 @@ run = [
   "fallow dupes --config .config/fallow.toml --fail-on-issues",
   "mise run //benchmarks:lint:fallow:dupes",
 ]
-
-[tasks."lint:fallow:health"]
-description = "Report complexity hotspots with Fallow (advisory, not in CI)"
-run = "fallow health --config .config/fallow.toml --complexity || true"
 
 [tasks."lint:fallow:architecture"]
 description = "Check architecture layer boundaries with Fallow"

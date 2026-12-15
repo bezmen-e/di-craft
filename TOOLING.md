@@ -63,8 +63,6 @@ mise run //docs:build
 - `mise.toml` and `.config/mise/`: tools and repository workflows;
 - `mise fmt --check` (task `fmt:mise`): verifies the formatting of every mise
   config and runs as the first step of `mise run ci`;
-- `.config/mise/conf.d/local.toml.example`: machine-local override template;
-  `mise run prepare` copies it to gitignored `mise.local.toml` when missing;
 - `packages/di-craft/mise.toml`: library checks, tests, coverage, and builds;
 - `scripts/check-coverage.ts`: enforces line and function coverage floors from
   the Bun LCOV report (defaults: 95% lines, 90% functions — a buffer below
@@ -81,8 +79,7 @@ mise run //docs:build
   layer `boundaries` (core, hydration, node-adapter, next-adapter);
 - `.changeset/`: pending changesets and the Changesets config;
 - `packages/di-craft/tsdown.config.ts`: published package artifacts;
-- `.github/workflows/`: CI (including coverage and Fallow audit reports),
-  releases, and documentation deployment.
+- `.github/workflows/`: CI, releases, and documentation deployment.
 
 ## Releases
 
@@ -120,21 +117,14 @@ build, from third-party release tooling, and from every push to `main`.
 - **Coverage.** `mise run test:coverage` runs `bun test --coverage` with text
   and LCOV reporters into `.var/coverage/` and enforces floors with
   `scripts/check-coverage.ts`. Bun's `bunfig.toml` `coverageThreshold` is not
-  applied when coverage is enabled via CLI flags, and Bun LCOV has only file
-  totals (no per-function `FN`/`FNDA` records), so the floor script and CRAP
-  scoring work off those totals only. CI uploads `.var/coverage/` and
-  `.var/fallow/` as the `quality-reports` artifact and writes a short summary
-  to the job summary.
+  applied when coverage is enabled via CLI flags, so the floor script checks
+  the LCOV totals itself (defaults: 95% lines, 90% functions).
 - **Fallow audit.** `mise run lint:fallow:audit` gates introduced findings in
   changed files (`audit --base`, `new-only` attribution); `mise run lint:fallow`
   also runs `fallow architecture --boundaries`: `core` imports nothing above
   it, `hydration` may import `core`, Node may import `core`, Next may import
   `core` and `hydration`. hk pre-push runs the changed-file audit.
-- **Fallow health.** Not in CI yet: `fallow health --complexity` is advisory
-  for now because coverage-aware CRAP needs per-function coverage maps
-  (Istanbul/V8), which neither Bun LCOV nor a simple conversion provides. Run
-  `mise run lint:fallow:health` (or `fallow health --config .config/fallow.toml
-  --complexity`) locally to inspect the complexity hotspots.
+
 ## Benchmarks
 
 The `benchmarks/` workspace compares `di-craft` with six DI subjects using the

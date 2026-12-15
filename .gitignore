@@ -1,8 +1,7 @@
 # dependencies
 node_modules
 
-# build output and local reports
-.var/
+# build output
 dist
 out
 *.tgz
