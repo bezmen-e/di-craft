@@ -1,6 +1,3 @@
-## Copy this file to mise.local.toml (gitignored) for machine-local overrides.
-## Example:
-## [env]
-## MISE_GITHUB_TOKEN = "ghp_..."
-#
-# This file only documents the shape; the real file lives at the repository root.
+# Machine-local overrides. Copy this file to mise.local.toml (gitignored).
+[env]
+# MISE_GITHUB_TOKEN = "ghp_example"

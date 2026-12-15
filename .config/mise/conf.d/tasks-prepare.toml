@@ -7,7 +7,7 @@ sources = [".config/hk.pkl"]
 description = "Create mise.local.toml from the example when missing"
 run = """
 if [ ! -f mise.local.toml ]; then
-  sed '/^#/d' .config/mise/conf.d/local.toml.example > mise.local.toml
+  cp .config/mise/conf.d/local.toml.example mise.local.toml
 fi
 """
 
