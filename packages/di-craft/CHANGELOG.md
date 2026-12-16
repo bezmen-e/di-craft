@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.37
+
+### Patch Changes
+
+- [`269d65f`](https://github.com/bezmen-e/di-craft/commit/269d65f43d7ee2478c700e984b465aeaa16eec33) Thanks [@bezmen-e](https://github.com/bezmen-e)! - Reliability and adapter-scope clarity:
+  - `container.dispose()` now attempts every `onDispose` hook even when one fails. A single failure is rethrown as is; several failures are collected in an `AggregateError` with `errors` in hook execution order.
+  - Library errors now form one `DiError` hierarchy: `NextRuntimeError`, `HydrationSchemaError`, `MissingHydrationSnapshotError`, and `ContainerParentError` extend `DiError`. `createChildContainer()` rejects parents created outside di-craft instead of silently losing the parent chain.
+  - **Breaking (Next.js adapter):** `runWithRequestContainer()` was renamed to `runWithFreshRequestContainer()` and its options type to `RunWithFreshRequestContainerOptions`, because the runner creates a one-off container that is always disposed. The React-cached `getRequestContainer()` is never disposed by the adapter. The Node.js adapter keeps using `runWithRequestContainer()`.
+
 ## 0.0.36
 
 ### Patch Changes
