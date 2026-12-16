@@ -42,10 +42,15 @@ class ContainerClass implements Container {
 			);
 		}
 
-		const overridden = this.registry.register(provider, options);
+		const existed = this.registry.has(provider.provide);
+		this.registry.register(provider, options);
 
-		if (overridden) {
+		if (existed) {
 			this.resolver.invalidate(provider.provide);
+		} else {
+			(
+				this.resolver as Resolver & { noteRegistration?: () => void }
+			).noteRegistration?.();
 		}
 	}
 

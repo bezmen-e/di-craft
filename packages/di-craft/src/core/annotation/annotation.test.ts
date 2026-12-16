@@ -112,6 +112,53 @@ describe("annotation", () => {
 		expect(disposed).toEqual(["req-1"]);
 	});
 
+	test("constructs no-argument injectable classes without reading the deps argument", () => {
+		const TOKEN = createToken<object>("TOKEN");
+
+		@Injectable({ token: TOKEN })
+		class Empty {
+			constructor() {
+				this.ready = true;
+			}
+
+			ready = false;
+		}
+
+		const provider = provideInjectable(Empty);
+
+		expect(provider.deps).toBeUndefined();
+		expect(provider.useFactory({})).toBeInstanceOf(Empty);
+		expect(provider.useFactory({}).ready).toBe(true);
+	});
+
+	test("passes more than three dependencies in declaration order", () => {
+		const A = createToken<number>("A");
+		const B = createToken<number>("B");
+		const C = createToken<number>("C");
+		const D = createToken<number>("D");
+		const SUM = createToken<Sum>("SUM");
+
+		@Injectable({ token: SUM, deps: [A, B, C, D] })
+		class Sum {
+			readonly values: number[];
+
+			constructor(a: number, b: number, c: number, d: number) {
+				this.values = [a, b, c, d];
+			}
+		}
+
+		const container = createContainer([
+			provideValue(A, 1),
+			provideValue(B, 2),
+			provideValue(C, 3),
+			provideValue(D, 4),
+			provideInjectable(Sum),
+		]);
+
+		expect(container.get(SUM)).toBeInstanceOf(Sum);
+		expect(container.get(SUM).values).toEqual([1, 2, 3, 4]);
+	});
+
 	test("throws when a class is not marked injectable", () => {
 		class Service {}
 

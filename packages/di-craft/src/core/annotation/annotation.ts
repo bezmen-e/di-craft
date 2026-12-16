@@ -109,9 +109,15 @@ export function provideInjectable<T>(
 	const depsMap = tupleDepsToMap(deps);
 	const Constructor = target as unknown as Constructable<T>;
 
+	const count = deps.length;
 	const useFactory = (resolvedDeps: ResolveDeps<DepsMap>): T => {
+		if (count === 0) return new Constructor();
+		if (count === 1) return new Constructor(resolvedDeps[0]);
+		if (count === 2) return new Constructor(resolvedDeps[0], resolvedDeps[1]);
+		if (count === 3) {
+			return new Constructor(resolvedDeps[0], resolvedDeps[1], resolvedDeps[2]);
+		}
 		const args = deps.map((_, index): unknown => resolvedDeps[String(index)]);
-
 		return new Constructor(...args);
 	};
 

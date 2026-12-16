@@ -663,3 +663,174 @@ describe("container", () => {
 		expect(() => child.get(A)).toThrow(CircularDependencyError);
 	});
 });
+
+describe("resolve memo consistency", () => {
+	test("reuses cached instance on repeated resolve", () => {
+		const TOKEN = createToken<{ value: number }>("TOKEN");
+		let calls = 0;
+		const container = createContainer([
+			provideFactory(TOKEN, {
+				useFactory: () => ({ value: ++calls }),
+			}),
+		]);
+
+		const first = container.get(TOKEN);
+
+		expect(container.get(TOKEN)).toBe(first);
+		expect(container.get(TOKEN)).toBe(first);
+		expect(calls).toBe(1);
+	});
+
+	test("parent override invalidates a child-scoped resolve memo", () => {
+		const TOKEN = createToken<{ value: number }>("TOKEN");
+		let calls = 0;
+		const root = createContainer([
+			provideFactory(TOKEN, { useFactory: () => ({ value: ++calls }) }),
+		]);
+		const child = createChildContainer(root);
+
+		expect(child.get(TOKEN).value).toBe(1);
+		expect(child.get(TOKEN).value).toBe(1);
+
+		root.register(
+			provideFactory(TOKEN, { useFactory: () => ({ value: ++calls }) }),
+			{ allowOverride: true },
+		);
+
+		expect(child.get(TOKEN).value).toBe(2);
+	});
+
+	test("parent dispose invalidates a child-scoped resolve memo", async () => {
+		const TOKEN = createToken<{ value: number }>("TOKEN");
+		let calls = 0;
+		const root = createContainer([
+			provideFactory(TOKEN, {
+				useFactory: () => ({ value: ++calls }),
+				onDispose: () => {},
+			}),
+		]);
+		const child = createChildContainer(root);
+
+		expect(child.get(TOKEN).value).toBe(1);
+
+		await root.dispose();
+
+		expect(child.get(TOKEN).value).toBe(2);
+	});
+
+	test("child dispose invalidates the child's own memo", async () => {
+		const TOKEN = createToken<{ value: number }>("TOKEN");
+		let calls = 0;
+		const root = createContainer([
+			provideFactory(TOKEN, {
+				scope: "scoped",
+				useFactory: () => ({ value: ++calls }),
+				onDispose: () => {},
+			}),
+		]);
+		const child = createChildContainer(root);
+
+		const first = child.get(TOKEN);
+
+		expect(child.get(TOKEN)).toBe(first);
+
+		await child.dispose();
+
+		const second = child.get(TOKEN);
+
+		expect(second).not.toBe(first);
+		expect(second.value).toBe(2);
+	});
+
+	test("transient factories are never memoized", () => {
+		const TOKEN = createToken<{ value: number }>("TOKEN");
+		let calls = 0;
+		const container = createContainer([
+			provideFactory(TOKEN, {
+				scope: "transient",
+				useFactory: () => ({ value: ++calls }),
+			}),
+		]);
+
+		expect(container.get(TOKEN).value).toBe(1);
+		expect(container.get(TOKEN).value).toBe(2);
+	});
+});
+
+describe("resolve memo override", () => {
+	test("a child override after resolving through the parent is visible", () => {
+		const TOKEN = createToken<{ value: number }>("TOKEN");
+		let calls = 0;
+		const root = createContainer([
+			provideFactory(TOKEN, { useFactory: () => ({ value: ++calls }) }),
+		]);
+		const child = createChildContainer(root);
+		const inherited = child.get(TOKEN);
+
+		child.register(
+			provideFactory(TOKEN, { useFactory: () => ({ value: 100 + ++calls }) }),
+			{ allowOverride: true },
+		);
+
+		const local = child.get(TOKEN);
+
+		expect(local).not.toBe(inherited);
+		expect(local.value).toBe(102);
+	});
+});
+
+describe("resolve memo safety", () => {
+	test("a failed cycle does not poison the next resolve", () => {
+		const A = createToken<number>("A");
+		const B = createToken<number>("B");
+		const root = createContainer([
+			provideFactory(A, {
+				deps: { b: B },
+				useFactory: ({ b }) => b + 1,
+			}),
+			provideFactory(B, {
+				deps: { a: A },
+				useFactory: ({ a }) => a + 1,
+			}),
+		]);
+
+		expect(() => root.get(A)).toThrow(CircularDependencyError);
+
+		root.register(provideFactory(B, { useFactory: () => 41 }), {
+			allowOverride: true,
+		});
+
+		expect(root.get(A)).toBe(42);
+	});
+
+	test("replace value provider between resolves is visible", () => {
+		const TOKEN = createToken<string>("TOKEN");
+		const container = createContainer([provideValue(TOKEN, "first")]);
+
+		expect(container.get(TOKEN)).toBe("first");
+		container.register(provideValue(TOKEN, "second"), { allowOverride: true });
+		expect(container.get(TOKEN)).toBe("second");
+	});
+
+	test("a copied token resolves to the same instance", () => {
+		const TOKEN = createToken<{ value: number }>("TOKEN");
+		const container = createContainer([
+			provideFactory(TOKEN, { useFactory: () => ({ value: 1 }) }),
+		]);
+		const copy = { ...TOKEN };
+
+		expect(container.get(copy)).toBe(container.get(TOKEN));
+	});
+
+	test("transient never returns the same object", () => {
+		const TOKEN = createToken<object>("TOKEN");
+		const container = createContainer([
+			provideFactory(TOKEN, {
+				scope: "transient",
+				useFactory: () => ({}),
+			}),
+		]);
+
+		expect(container.get(TOKEN)).not.toBe(container.get(TOKEN));
+	});
+});
