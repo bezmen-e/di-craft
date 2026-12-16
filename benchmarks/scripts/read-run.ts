@@ -6,7 +6,7 @@ import type { BenchmarkRun } from "../src/results.ts";
 
 const benchmarkRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
-export interface LoadedRun {
+interface LoadedRun {
 	readonly raw: BenchmarkRun;
 	readonly sourceName: string;
 }

@@ -1,14 +1,14 @@
 export type MaybePromise<T> = T | PromiseLike<T>;
 
-export interface LoggerValue {
+interface LoggerValue {
 	log(message: string): void;
 }
 
-export interface ConfigValue {
+interface ConfigValue {
 	readonly url: string;
 }
 
-export interface RepoValue {
+interface RepoValue {
 	readonly logger: LoggerValue;
 	readonly config: ConfigValue;
 }
@@ -18,21 +18,21 @@ export interface ServiceValue {
 	readonly logger: LoggerValue;
 }
 
-export interface TransientValue extends ServiceValue {}
+interface TransientValue extends ServiceValue {}
 
-export interface ScopedValue {
+interface ScopedValue {
 	readonly logger: LoggerValue;
 	readonly disposeCount: number;
 }
 
-export interface Wide4Value {
+interface Wide4Value {
 	readonly logger: LoggerValue;
 	readonly config: ConfigValue;
 	readonly repo: RepoValue;
 	readonly service: ServiceValue;
 }
 
-export interface Wide10Value {
+interface Wide10Value {
 	readonly dep0: object;
 	readonly dep1: object;
 	readonly dep2: object;

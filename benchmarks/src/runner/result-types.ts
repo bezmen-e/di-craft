@@ -9,7 +9,7 @@ export interface RawTaskResult {
 	readonly sampleCount: number;
 }
 
-export interface SubjectRoundResult {
+interface SubjectRoundResult {
 	readonly subject: string;
 	readonly supported: boolean;
 	readonly normalizedNsPerOp: number | null;
@@ -36,7 +36,7 @@ export interface SubjectProcessResult {
 	readonly scenarios: readonly SubjectScenarioResult[];
 }
 
-export interface ScenarioRoundResult {
+interface ScenarioRoundResult {
 	readonly id: string;
 	readonly name: string;
 	readonly batchSize: number;

@@ -38,10 +38,10 @@
 		"typecheck:lib": "mise run typecheck:lib"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.6",
+		"@biomejs/biome": "2.6.11",
 		"@changesets/changelog-github": "1.0.1",
-		"@changesets/cli": "3.0.3",
-		"fallow": "3.41.0",
-		"wrangler": "4.158.0"
+		"@changesets/cli": "3.2.0",
+		"fallow": "3.57.0",
+		"wrangler": "4.173.1"
 	}
 }

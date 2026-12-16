@@ -40,17 +40,16 @@ live in [TOOLING.md](./TOOLING.md); user-facing changes are recorded in the
   now creates each release automatically with changelog-extracted notes under
   the same tag-versus-version guard as the Publish workflow.
 
-## Shipped since v0.0.36 (unreleased)
+## Shipped in v0.0.37
 
 - **Dependency refresh and tooling hygiene**: docs packages refreshed to Astro
   7.5.1, Starlight 0.43.3, MDX 8.2.0 and starlight-typedoc 0.23.3; library
   devDependencies to tsdown 0.23.10, `@types/bun` 1.4.5 and `@types/node`
-  26.6.12, plus transitive updates in the root lockfile. TypeScript stays on
-  6.0.3 and root tools that were still inside the cooldown (Biome, Fallow,
-  Wrangler, Changesets, fonts) are left for a follow-up update. Mise configs
-  are formatted with `mise fmt --check` in CI; hk schema pins follow the
-  installed hk 1.58.1; and the changesets schema is aligned with the installed
-  `@changesets/config` 4.1.0.
+  26.6.12; root tools to Biome 2.6.11, Fallow 3.57.0, Wrangler 4.173.1 and
+  Changesets CLI 3.2.0; docs fonts to Inter 5.3.2 and Sora 5.3.1. TypeScript
+  stays on 6.0.3. Mise configs are formatted with `mise fmt --check` in CI;
+  hk schema pins follow the installed hk 1.58.1; and the changesets schema is
+  aligned with the installed `@changesets/config` 4.1.0.
 - **Disposal semantics**: every `onDispose` hook is attempted even when one
   fails; one failure is rethrown as is and several are collected in an
   `AggregateError`. The disposal guide documents the semantics; tests cover
@@ -127,6 +126,11 @@ live in [TOOLING.md](./TOOLING.md); user-facing changes are recorded in the
   breaking changes in minor releases.
 
 ## Background — chores and externally blocked work
+
+- **Dependency updates.** Root and workspace dependencies are exact-pinned
+  and guarded by the 3-day release-age cooldown (`.npmrc` + `bunfig.toml`);
+  refresh eligible pins periodically with `bun install --ignore-scripts`.
+  TypeScript stays on 6.0.3 until the TypeScript 7 migration below.
 
 - **TypeScript 7 migration.** Blocked until TS 7.1 stable ships (expected end
   of November 2026) with `@astrojs/ts-content-mapper` support in `astro check`;
