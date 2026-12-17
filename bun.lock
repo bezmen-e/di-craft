@@ -18,8 +18,7 @@
       "dependencies": {
         "@astrojs/mdx": "8.2.0",
         "@astrojs/starlight": "0.43.3",
-        "@fontsource-variable/inter": "5.3.2",
-        "@fontsource-variable/sora": "5.3.1",
+        "@fontsource/source-sans-pro": "5.3.1",
         "astro": "7.5.1",
         "di-craft": "workspace:*",
         "starlight-llms-txt": "0.12.0",
@@ -289,9 +288,7 @@
 
     "@fallow-cli/win32-x64-msvc": ["@fallow-cli/win32-x64-msvc@3.57.0", "", { "os": "win32", "cpu": "x64" }, "sha512-dDjEsZXuPWPiLy+yuujX/ODo1Hy2FVn0SSoIFW6K5Crv/BjswRBW3M8drnB4cdckCnQWMVm0wakOuP5az0RtEQ=="],
 
-    "@fontsource-variable/inter": ["@fontsource-variable/inter@5.3.2", "", {}, "sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A=="],
-
-    "@fontsource-variable/sora": ["@fontsource-variable/sora@5.3.1", "", {}, "sha512-51uJPQjPEb8Laes5+iVksx/Zv4sLPbhkF+/d6W8AlD+bsdsEQIROdCd6o9Blt3RVxwtiUup3BdoJjjVips5LGA=="],
+    "@fontsource/source-sans-pro": ["@fontsource/source-sans-pro@5.3.1", "", {}, "sha512-9MhzXLh4F7fvldvvZtswkujFgMFLkIo0W9bYSps4KO2mpWLzSmSwQbFNt03ePyOO3kTCw+kwSk6hmv9yXWV+Jg=="],
 
     "@gerrit0/mini-shiki": ["@gerrit0/mini-shiki@3.23.0", "", { "dependencies": { "@shikijs/engine-oniguruma": "^3.23.0", "@shikijs/langs": "^3.23.0", "@shikijs/themes": "^3.23.0", "@shikijs/types": "^3.23.0", "@shikijs/vscode-textmate": "^10.0.2" } }, "sha512-bEMORlG0cqdjVyCEuU0cDQbORWX+kYCeo0kV1lbxF5bt4r7SID2l9bqsxJEM0zndaxpOUT7riCyIVEuqq/Ynxg=="],
 

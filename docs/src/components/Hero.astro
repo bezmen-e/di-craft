@@ -1,6 +1,6 @@
 ---
 // biome-ignore lint/correctness/noUnusedImports: Astro uses this import in the template below.
-import { LinkButton } from "@astrojs/starlight/components";
+import { Code, LinkButton } from "@astrojs/starlight/components";
 ---
 
 <section class="dc-hero">
@@ -11,14 +11,40 @@ import { LinkButton } from "@astrojs/starlight/components";
 		</p>
 		<h1 id="_top" data-page-title>
 			<span>Dependency injection</span>
-			<span class="dc-hero__accent">without runtime magic.</span>
+			<span class="dc-hero__accent">without runtime magic</span>
 		</h1>
 		<p class="dc-hero__lead">
 			A tiny, type-safe dependency injection container for TypeScript
 		</p>
 		<div class="dc-hero__actions">
 			<LinkButton class="dc-button" href="/start-here/installation">Get started</LinkButton>
+			<a class="dc-hero__positioning" href="/guides/nextjs">Next.js App Router guide →</a>
 		</div>
-		<p class="dc-hero__meta">2.1 kB min+gzip · 0 runtime dependencies</p>
+		<p class="dc-hero__meta">0 runtime dependencies · TypeScript-first</p>
+	</div>
+	<div class="dc-hero__preview" aria-label="Type-safe dependency injection example">
+		<div class="dc-hero__preview-bar">
+			<span class="dc-hero__preview-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+			<span>app.ts</span>
+			<span class="dc-hero__preview-lang">TypeScript</span>
+		</div>
+		<Code
+			code={`const CONFIG = createToken<Config>("CONFIG");
+const LOGGER = createToken<Logger>("LOGGER");
+
+const container = createContainer([
+  provideValue(CONFIG, { logPrefix: "users" }),
+  provideFactory(LOGGER, {
+    deps: { config: CONFIG },
+    useFactory: ({ config }) => new Logger(config.logPrefix),
+  }),
+]);
+
+const logger = container.get(LOGGER); // Logger`}
+			lang="ts"
+			class="dc-hero__code"
+			meta="wrap"
+			frame="none"
+		/>
 	</div>
 </section>

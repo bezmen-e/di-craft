@@ -1,0 +1,180 @@
+---
+// Starlight PageFrame override: keeps the shell stable while content animates
+// between static docs pages through native View Transitions.
+// biome-ignore lint/correctness/noUnusedImports: Astro uses this import in the template below.
+import MobileMenuToggle from "virtual:starlight/components/MobileMenuToggle";
+
+// biome-ignore lint/correctness/noUnusedVariables: Astro reads the template expression.
+const { hasSidebar } = Astro.locals.starlightRoute;
+---
+
+<div class="page sl-flex">
+	<header class="header"><slot name="header" /></header>
+	{
+		hasSidebar && (
+			<nav
+				class="sidebar print:hidden"
+				aria-label={Astro.locals.t("sidebarNav.accessibleLabel")}
+				data-dc-transition-shell
+			>
+				<MobileMenuToggle />
+				<script>
+					class StarlightSidebarPane extends HTMLElement {
+						constructor() {
+							super();
+							const desktopMediaQuery = matchMedia("(min-width: 50em)");
+							const resetPopoverAttribute = (): void => {
+								this.popover = desktopMediaQuery.matches ? null : "auto";
+							};
+							resetPopoverAttribute();
+							desktopMediaQuery.addEventListener("change", () =>
+								resetPopoverAttribute(),
+							);
+							this.addEventListener("toggle", (event) => {
+								const toggleEvent = event as ToggleEvent;
+								this.trapFocus(toggleEvent.newState === "open");
+							});
+						}
+						trapFocus(shouldTrap: boolean): void {
+							document
+								.querySelectorAll<HTMLElement>(".main-frame, .sl-skip-link")
+								.forEach((el) => el.toggleAttribute("inert", shouldTrap));
+						}
+					}
+					customElements.define("sl-sidebar-pane", StarlightSidebarPane);
+				</script>
+				<sl-sidebar-pane
+					popover=""
+					id="starlight__sidebar"
+					class="sidebar-pane"
+				>
+					<div class="sidebar-content sl-flex">
+						<slot name="sidebar" />
+					</div>
+				</sl-sidebar-pane>
+			</nav>
+		)
+	}
+	<div class="main-frame"><div class="dc-page-content"><slot /></div></div>
+</div>
+
+<style>
+	@layer starlight.core {
+		.page {
+			flex-direction: column;
+			min-height: 100vh;
+		}
+
+		.header {
+			z-index: var(--sl-z-index-navbar);
+			position: fixed;
+			inset-inline-start: 0;
+			inset-block-start: 0;
+			width: 100%;
+			height: var(--sl-nav-height);
+			border-bottom: 1px solid var(--sl-color-hairline-shade);
+			padding: var(--sl-nav-pad-y) var(--sl-nav-pad-x);
+			padding-inline-end: var(--sl-nav-pad-x);
+			background-color: var(--sl-color-bg-nav);
+		}
+
+		:global([data-has-sidebar]) .header {
+			padding-inline-end: calc(
+				var(--sl-nav-gap) + var(--sl-nav-pad-x) + var(--sl-menu-button-size)
+			);
+		}
+
+		.sidebar-pane {
+			border: unset;
+			padding: unset;
+			height: unset;
+			color: unset;
+			position: fixed;
+			z-index: var(--sl-z-index-menu);
+			inset-block: var(--sl-nav-height) 0;
+			inset-inline-start: 0;
+			width: 100%;
+			background: var(--sl-color-black);
+			overflow-y: auto;
+			scrollbar-gutter: stable;
+		}
+
+		.sidebar-content {
+			height: 100%;
+			min-height: max-content;
+			padding: 1rem var(--sl-sidebar-pad-x) 0;
+			flex-direction: column;
+			gap: 1rem;
+		}
+
+		@media (min-width: 50rem) {
+			.sidebar-content::after {
+				content: "";
+				padding-bottom: 1px;
+			}
+
+			:global([data-has-sidebar]) .header {
+				padding-inline-end: var(--sl-nav-pad-x);
+			}
+
+			.sidebar-pane {
+				display: block;
+				width: var(--sl-sidebar-width);
+				background-color: var(--sl-color-bg-sidebar);
+				border-inline-end: 1px solid var(--sl-color-hairline-shade);
+			}
+		}
+
+		.main-frame {
+			padding-top: calc(var(--sl-nav-height) + var(--sl-mobile-toc-height));
+			padding-inline-start: var(--sl-content-inline-start);
+		}
+
+		.dc-page-content {
+			view-transition-name: dc-doc-content;
+		}
+	}
+
+	@supports (view-transition-name: none) {
+		@view-transition {
+			navigation: auto;
+		}
+	}
+
+	::view-transition-group(dc-doc-content) {
+		animation-duration: 220ms;
+	}
+
+	::view-transition-old(dc-doc-content) {
+		animation-duration: 140ms;
+	}
+
+	::view-transition-new(dc-doc-content) {
+		animation: starlight-page-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	@keyframes starlight-page-in {
+		from {
+			opacity: 0;
+			transform: translateY(6px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		::view-transition-old(*),
+		::view-transition-new(*),
+		::view-transition-group(*) {
+			animation: none !important;
+			animation-duration: 0s !important;
+		}
+	}
+</style>

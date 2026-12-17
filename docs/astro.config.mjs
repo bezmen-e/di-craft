@@ -56,7 +56,7 @@ const plugins = [
 	coreTypeDoc({
 		entryPoints: ["../packages/di-craft/src/index.ts"],
 		output: "api/di-craft",
-		sidebar: { label: "di-craft" },
+		sidebar: { label: "di-craft", collapsed: true },
 		tsconfig: "../packages/di-craft/tsconfig/src.json",
 		typeDoc: { ...typeDoc, name: "Core API" },
 		watch: true,
@@ -64,7 +64,7 @@ const plugins = [
 	hydrationTypeDoc({
 		entryPoints: ["../packages/di-craft/src/hydration/index.ts"],
 		output: "api/hydration",
-		sidebar: { label: "di-craft/hydration" },
+		sidebar: { label: "di-craft/hydration", collapsed: true },
 		tsconfig: "../packages/di-craft/tsconfig/src.json",
 		typeDoc: {
 			...typeDoc,
@@ -76,7 +76,7 @@ const plugins = [
 	nodeTypeDoc({
 		entryPoints: ["../packages/di-craft/src/adapters/node/server.ts"],
 		output: "api/node",
-		sidebar: { label: "di-craft/node" },
+		sidebar: { label: "di-craft/node", collapsed: true },
 		tsconfig: "../packages/di-craft/tsconfig/node.json",
 		typeDoc: {
 			...typeDoc,
@@ -88,7 +88,7 @@ const plugins = [
 	nextServerTypeDoc({
 		entryPoints: ["../packages/di-craft/src/adapters/next/server.ts"],
 		output: "api/next/server",
-		sidebar: { label: "di-craft/next/server" },
+		sidebar: { label: "di-craft/next/server", collapsed: true },
 		tsconfig: "../packages/di-craft/tsconfig/src.json",
 		typeDoc: {
 			...typeDoc,
@@ -100,7 +100,7 @@ const plugins = [
 	nextClientTypeDoc({
 		entryPoints: ["../packages/di-craft/src/adapters/next/client.ts"],
 		output: "api/next/client",
-		sidebar: { label: "di-craft/next/client" },
+		sidebar: { label: "di-craft/next/client", collapsed: true },
 		tsconfig: "../packages/di-craft/tsconfig/src.json",
 		typeDoc: {
 			...typeDoc,
@@ -198,9 +198,10 @@ export default defineConfig({
 			customCss: ["./src/styles/global.css"],
 			components: {
 				Hero: "./src/components/Hero.astro",
+				PageFrame: "./src/components/PageFrame.astro",
 			},
 			expressiveCode: {
-				themes: ["github-light", "github-dark"],
+				themes: ["vitesse-light", "vitesse-dark"],
 			},
 			social: [
 				{

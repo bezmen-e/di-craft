@@ -1,19 +1,22 @@
-@import "@fontsource-variable/inter/wght.css";
-@import "@fontsource-variable/sora/wght.css";
-
-@view-transition {
-	navigation: auto;
-}
+@import "@fontsource/source-sans-pro/400.css";
+@import "@fontsource/source-sans-pro/600.css";
+@import "@fontsource/source-sans-pro/700.css";
 
 :root {
-	--sl-font: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
-	--sl-font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-	--dc-font-wordmark: "Sora Variable", Sora, sans-serif;
-	--sl-color-accent-low: #dbeafe;
-	--sl-color-accent: #2563eb;
-	--sl-color-accent-high: #1e40af;
-	--dc-surface: #f6f6f7;
-	--dc-surface-raised: #efeff1;
+	--sl-font: "Source Sans Pro", ui-sans-serif, system-ui, sans-serif;
+	--sl-font-mono:
+		ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+	--sl-text-h1: var(--sl-text-5xl);
+	--sl-text-h2: 1.25rem;
+	--sl-text-h3: 1.125rem;
+	--sl-sidebar-width: 17rem;
+	--sl-content-width: 48rem;
+	--sl-sidebar-pad-x: 1.25rem;
+	--sl-color-accent-low: #e8edf5;
+	--sl-color-accent: #1b70c8;
+	--sl-color-accent-high: #0f4d8f;
+	--dc-surface: #f4f6f9;
+	--dc-surface-raised: #e9eef5;
 }
 
 :root[data-theme="light"] {
@@ -62,10 +65,6 @@
 	--dc-surface-raised: #292a30;
 }
 
-html {
-	scroll-behavior: smooth;
-}
-
 body {
 	letter-spacing: -0.006em;
 }
@@ -73,9 +72,100 @@ body {
 header.header {
 	border-bottom-color: var(--sl-color-hairline-light);
 	box-shadow: none;
+	background: color-mix(in srgb, var(--sl-color-bg-nav) 86%, transparent);
+	backdrop-filter: saturate(1.2) blur(10px);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+	header.header {
+		background: var(--sl-color-bg-nav);
+	}
+}
+
+/* Three-panel documentation layout adapted from Knip's official Starlight site:
+   calm sidebar, generous reading column, quiet contextual outline. */
+[data-has-sidebar] {
+	--sl-sidebar-width: 16.5rem;
+	--sl-content-width: 48rem;
+}
+
+[data-has-sidebar] .sidebar-pane {
+	background-color: var(--sl-color-gray-7);
+	border-inline-end: 1px solid var(--sl-color-hairline-light);
+	padding-inline: 0.35rem;
+}
+
+[data-has-sidebar] .sidebar-content {
+	padding: 1.5rem 0.75rem 2rem;
+	gap: 1.35rem;
+}
+
+.sidebar-content a[aria-current="page"] {
+	border-radius: 0.4rem;
+	font-weight: 600;
+}
+
+.right-sidebar {
+	border-inline-start: 1px solid var(--sl-color-hairline-light);
+	padding-top: 0;
+}
+
+.right-sidebar-panel {
+	padding: 1.1rem 1.45rem 2rem;
+}
+
+.right-sidebar-panel h2 {
+	margin-bottom: 0.65rem;
+	font-size: 0.78rem;
+	font-weight: 600;
+	letter-spacing: 0.03em;
+	color: var(--sl-color-gray-2);
+}
+
+.right-sidebar-panel a {
+	padding-block: 0.28rem;
+	line-height: 1.45;
+}
+
+.right-sidebar-panel a:hover {
+	color: var(--sl-color-text-accent);
+}
+
+@media (min-width: 72rem) {
+	[data-has-sidebar] {
+		--sl-content-width: 49rem;
+	}
+}
+
+@media (min-width: 80rem) {
+	[data-has-sidebar] {
+		--sl-content-width: 50rem;
+	}
 }
 
 @media (min-width: 50rem) {
+	/* Keep the search trigger aligned with the reading column on every route.
+	   Starlight sizes its title grid column from the page content width difference,
+	   which made search jump ~116px between the splash homepage and docs pages. */
+	header.header .header {
+		--sl-sidebar-width: 16.5rem;
+		grid-template-columns:
+			calc(var(--sl-sidebar-width) + var(--sl-nav-gap))
+			minmax(0, 1fr)
+			auto;
+	}
+
+	header.header .header > .title-wrapper {
+		box-sizing: border-box;
+		width: calc(var(--sl-sidebar-width) + var(--sl-nav-gap));
+		max-width: none;
+	}
+
+	header.header .header > :nth-child(2) {
+		display: flex;
+		justify-content: flex-start;
+	}
+
 	site-search button[data-open-modal] {
 		max-width: 15rem;
 	}
@@ -83,7 +173,7 @@ header.header {
 
 .site-title {
 	color: var(--sl-color-white);
-	font-family: var(--dc-font-wordmark);
+	font-family: var(--sl-font);
 	font-weight: 600;
 	letter-spacing: -0.045em;
 }
@@ -93,23 +183,34 @@ header.header {
 	height: 1.85rem;
 }
 
-.sidebar-content a {
-	border-radius: 0.45rem;
-}
-
-.sidebar-content a[aria-current="page"] {
-	background-color: var(--sl-color-accent-low);
-	color: var(--sl-color-accent-high);
+.sl-markdown-content {
+	font-family: "Source Sans Pro", ui-sans-serif, system-ui, sans-serif;
+	font-optical-sizing: auto;
 }
 
 .sl-markdown-content h1,
 .sl-markdown-content h2,
 .sl-markdown-content h3 {
-	letter-spacing: -0.035em;
+	font-family: "Source Sans Pro", ui-sans-serif, system-ui, sans-serif;
+	font-weight: 600;
+	text-wrap: balance;
 }
 
 .sl-markdown-content h1 {
-	font-size: clamp(2.1rem, 4vw, 3.25rem);
+	letter-spacing: -0.04em;
+}
+
+.sl-markdown-content h2 {
+	letter-spacing: -0.03em;
+}
+
+.sl-markdown-content h3 {
+	letter-spacing: -0.025em;
+}
+
+.sl-markdown-content p {
+	line-height: 1.68;
+	text-wrap: pretty;
 }
 
 .sl-markdown-content a:not(:where(.card, .sl-link-button, .dc-feature)) {
@@ -136,17 +237,114 @@ header.header {
 }
 
 .expressive-code .frame {
+	box-shadow: var(--sl-shadow-sm);
+}
+
+.sl-markdown-content .expressive-code {
+	margin-inline: -0.35rem;
+}
+
+.dc-hero .expressive-code {
+	margin: 0;
+}
+
+.dc-hero .expressive-code pre {
+	margin: 0;
+	border: 0;
+	background: transparent;
+}
+
+.dc-hero .expressive-code .frame {
 	box-shadow: none;
 }
 
 .dc-hero {
-	width: min(72rem, calc(100% - 3rem));
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+	align-items: center;
+	gap: clamp(2rem, 4vw, 4rem);
+	width: min(92rem, calc(100% - 2.5rem));
 	margin: 0 auto;
 	padding: clamp(3.5rem, 7vh, 4.5rem) 0 clamp(2.75rem, 5vh, 3.5rem);
 }
 
+.dc-hero::before {
+	position: absolute;
+	z-index: -1;
+	top: -4rem;
+	left: -8rem;
+	width: 34rem;
+	height: 28rem;
+	border-radius: 999px;
+	background: radial-gradient(
+		closest-side,
+		color-mix(in srgb, var(--sl-color-accent) 16%, transparent),
+		transparent 75%
+	);
+	filter: blur(20px);
+	pointer-events: none;
+	content: "";
+}
+
 .dc-hero__copy {
-	max-width: 52rem;
+	max-width: 36rem;
+}
+
+.dc-hero__preview {
+	min-width: 0;
+	border: 1px solid var(--sl-color-hairline-light);
+	border-radius: 0.9rem;
+	background: var(--dc-surface);
+	box-shadow: 0 18px 45px -24px
+		color-mix(in srgb, var(--sl-color-accent) 30%, transparent);
+	overflow: hidden;
+}
+
+.dc-hero__preview-bar {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.7rem 0.9rem;
+	border-bottom: 1px solid var(--sl-color-hairline-light);
+	color: var(--sl-color-gray-3);
+	font-family: var(--sl-font-mono);
+	font-size: 0.68rem;
+}
+
+.dc-hero__preview-dots {
+	display: inline-flex;
+	gap: 0.32rem;
+	margin-right: 0.35rem;
+}
+
+.dc-hero__preview-dots i {
+	display: block;
+	width: 0.46rem;
+	height: 0.46rem;
+	border-radius: 999px;
+	background: var(--sl-color-gray-4);
+}
+
+.dc-hero__preview-dots i:first-child {
+	background: var(--sl-color-accent);
+}
+
+.dc-hero__preview-lang {
+	margin-left: auto;
+	opacity: 0.72;
+}
+
+.dc-hero__preview .dc-hero__code {
+	margin: 0;
+	font-size: 0.72rem;
+}
+
+.dc-hero__preview .dc-hero__code pre {
+	padding: 1rem 1.1rem;
+	font-family: var(--sl-font-mono);
+	font-size: 0.72rem;
+	line-height: 1.55;
 }
 
 .dc-hero__eyebrow {
@@ -178,7 +376,7 @@ header.header {
 	font-size: clamp(3.1rem, 6.5vw, 5rem);
 	font-weight: 650;
 	letter-spacing: -0.065em;
-	line-height: 0.98;
+	line-height: 1.02;
 }
 
 .dc-hero__accent {
@@ -194,15 +392,31 @@ header.header {
 	line-height: 1.55;
 }
 
-.dc-hero__actions {
-	margin-top: 2rem;
-}
-
 .dc-hero__meta {
 	margin: 1rem 0 0;
 	color: var(--sl-color-gray-3);
 	font-size: 0.75rem;
 	line-height: 1.4;
+}
+
+.dc-hero__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 1rem;
+	margin-top: 2rem;
+}
+
+.dc-hero__positioning {
+	color: var(--sl-color-text-accent);
+	font-size: 0.875rem;
+	font-weight: 600;
+	text-decoration: none;
+	text-underline-offset: 0.2em;
+}
+
+.dc-hero__positioning:hover {
+	text-decoration: underline;
 }
 
 .dc-button {
@@ -224,6 +438,8 @@ header.header {
 .dc-button.primary {
 	border-color: var(--sl-color-accent);
 	background: var(--sl-color-accent);
+	box-shadow: 0 4px 12px
+		color-mix(in srgb, var(--sl-color-accent) 24%, transparent);
 	color: var(--sl-color-black);
 }
 
@@ -249,15 +465,43 @@ main:has(.dc-hero) .sl-markdown-content:has(> .dc-home) {
 }
 
 .dc-home {
-	width: min(72rem, calc(100% - 3rem));
+	width: min(92rem, calc(100% - 2.5rem));
 	margin: 0 auto;
 	padding: 0 0 2.5rem;
 }
 
 .dc-feature-grid {
 	display: grid;
-	grid-template-columns: repeat(3, 1fr);
+	grid-template-columns: repeat(4, minmax(0, 1fr));
 	gap: 1rem;
+}
+
+@media (max-width: 64rem) {
+	.dc-feature-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.dc-feature--next {
+	position: relative;
+	border-color: color-mix(in srgb, var(--sl-color-accent) 35%, transparent);
+	background: linear-gradient(
+		145deg,
+		var(--dc-surface),
+		color-mix(in srgb, var(--sl-color-accent) 8%, var(--dc-surface))
+	);
+}
+
+.dc-feature--next::after {
+	position: absolute;
+	inset: 0.75rem 0.75rem auto auto;
+	width: 0.45rem;
+	height: 0.45rem;
+	border-radius: 999px;
+	background: var(--sl-color-accent);
+	box-shadow: 0 0 0 0.25rem
+		color-mix(in srgb, var(--sl-color-accent) 18%, transparent);
+	content: "";
 }
 
 .dc-feature {
@@ -363,6 +607,26 @@ main:has(.dc-hero) .sl-markdown-content:has(> .dc-home) {
 	outline-offset: 3px;
 }
 
+.sl-markdown-content li {
+	line-height: 1.6;
+}
+
+.sl-markdown-content h2 {
+	margin-top: 2.75rem;
+}
+
+.sl-markdown-content h3 {
+	margin-top: 2rem;
+}
+
+.sl-markdown-content :not(pre) > code {
+	padding: 0.08em 0.36em;
+	border: 1px solid var(--sl-color-hairline-light);
+	border-radius: 0.32rem;
+	background: var(--sl-color-bg-inline-code);
+	font-size: 0.875em;
+}
+
 @media (min-width: 45rem) {
 	main:has(.dc-hero) .content-panel > .sl-container {
 		display: flex;
@@ -384,6 +648,17 @@ main:has(.dc-hero) .sl-markdown-content:has(> .dc-home) {
 	.dc-contact {
 		margin-top: auto;
 		padding-top: 2.25rem;
+	}
+}
+
+@media (max-width: 63.99rem) {
+	.dc-hero {
+		grid-template-columns: 1fr;
+		gap: 2rem;
+	}
+
+	.dc-hero__copy {
+		max-width: 44rem;
 	}
 }
 

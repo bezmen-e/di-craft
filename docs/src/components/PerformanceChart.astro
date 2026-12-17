@@ -1,16 +1,829 @@
 ---
-// biome-ignore lint/correctness/noUnusedImports: Astro uses this import in the template below.
-import chart from "../assets/performance-chart.svg?raw";
+import raw from "../../../benchmarks/results/public-2026-12-16T14-15-02-509Z.json";
+import { aggregateRun } from "../../../benchmarks/scripts/report-benchmarks.ts";
+
+// Build-time only: every scenario is rendered as an SVG column chart and a real
+// data table into the HTML. No client framework and no JavaScript are shipped.
+// Switching scenarios uses a native radio group and CSS `:has()`.
+
+interface Row {
+	subject: string;
+	medianNs: number;
+	madNs: number;
+	medianText: string;
+	madText: string;
+	relativeText: string;
+	craft: boolean;
+}
+
+interface Scenario {
+	id: string;
+	name: string;
+	rows: Row[];
+	maxY: number;
+	ticks: number[];
+}
+
+const chart = {
+	width: 760,
+	height: 300,
+	left: 56,
+	right: 18,
+	top: 22,
+	bottom: 48,
+};
+
+const scenarios: Scenario[] = aggregateRun(raw).map((scenario) => {
+	const rows = scenario.results
+		.filter((result) => result.medianNs !== null)
+		.map((result) => ({
+			subject: result.subject,
+			medianNs: result.medianNs ?? 0,
+			madNs: result.madNs ?? 0,
+			medianText: result.medianText,
+			madText: result.madText,
+			relativeText: result.relativeText,
+			craft: result.subject === "di-craft",
+		}))
+		.sort((a, b) => a.medianNs - b.medianNs);
+	const maxValue = Math.max(...rows.map((row) => row.medianNs), 1);
+	// Nice upper axis bound from a 1/2/2.5/5/10 ladder so ticks are readable.
+	const magnitude = 10 ** Math.floor(Math.log10(maxValue));
+	const step =
+		[1, 2, 2.5, 5, 10]
+			.map((m) => m * magnitude)
+			.find((s) => s * 4 >= maxValue) ?? 10 * magnitude;
+	const tickCount = Math.ceil(maxValue / step);
+	const maxY = tickCount * step;
+	return {
+		id: scenario.id,
+		name: scenario.name,
+		rows,
+		maxY,
+		ticks: Array.from({ length: tickCount + 1 }, (_, index) => index * step),
+	};
+});
+
+const hot = scenarios.find((scenario) => scenario.id === "hot-singleton");
+const warm = scenarios.find(
+	(scenario) => scenario.id === "warm-scoped-resolve",
+);
+const hotRows = hot?.rows ?? [];
+// biome-ignore lint/correctness/noUnusedVariables: Astro reads template values.
+const fastest = hotRows[0];
+// biome-ignore lint/correctness/noUnusedVariables: Astro reads template values.
+const nearest = hotRows.find((row) => !row.craft);
+// biome-ignore lint/correctness/noUnusedVariables: Astro reads template values.
+const warmCraft = warm?.rows.find((row) => row.craft);
+// biome-ignore lint/correctness/noUnusedVariables: Astro reads template values.
+const totalSubjects = new Set(
+	scenarios.flatMap((s) => s.rows.map((r) => r.subject)),
+).size;
+// biome-ignore lint/correctness/noUnusedVariables: Astro reads template values.
+const formatTick = (value: number) =>
+	value >= 1000
+		? `${Number((value / 1000).toFixed(1))}k`
+		: Number.isInteger(value)
+			? String(value)
+			: value.toFixed(1);
+// biome-ignore lint/correctness/noUnusedVariables: Astro reads template values.
+const plotW = chart.width - chart.left - chart.right;
+// biome-ignore lint/correctness/noUnusedVariables: Astro reads template values.
+const plotH = chart.height - chart.top - chart.bottom;
+// biome-ignore lint/correctness/noUnusedVariables: Astro reads template values.
+const format = (value: number) =>
+	value >= 1000
+		? value.toFixed(1)
+		: value >= 100
+			? value.toFixed(2)
+			: value.toFixed(3);
+// biome-ignore lint/correctness/noUnusedVariables: Astro reads template values.
+const scenarioSlug = (index: number, id: string) =>
+	`perf-scenario-${index + 1}-${id}`;
 ---
 
-<div class="performance-chart" set:html={chart}></div>
+<div class="perf not-content">
+	<header class="perf__top">
+		<div>
+			<p class="perf__eyebrow">PUBLIC BENCHMARK · 2026-12-16</p>
+			<h2>di-craft in numbers</h2>
+			<p class="perf__sub">
+				Median ns/op · lower is better · {raw.configuration.rounds} balanced
+				rounds on Bun {raw.environment.bun}
+			</p>
+		</div>
+		<div class="perf__meta">
+			<span>{raw.environment.cpu} · {raw.environment.architecture}</span>
+			<span>{scenarios.length} scenarios · {totalSubjects} containers</span>
+		</div>
+	</header>
+
+	<div class="perf__kpis">
+		<article class="perf__kpi perf__kpi--lead">
+			<p>Hot singleton resolve</p>
+			<strong>{fastest?.medianText ?? "—"} <small>ns/op</small></strong>
+			<span>{fastest?.craft ? "Fastest in the suite" : "Measured median"}</span>
+		</article>
+		<article class="perf__kpi">
+			<p>Nearest container</p>
+			<strong>{nearest?.medianText ?? "—"} <small>ns/op</small></strong>
+			<span
+				>{nearest?.subject ?? "—"} · {nearest && fastest ? (nearest.medianNs / fastest.medianNs).toFixed(2) : "—"}× di-craft</span
+			>
+		</article>
+		<article class="perf__kpi">
+			<p>Warm scoped resolve</p>
+			<strong>{warmCraft?.medianText ?? "—"} <small>ns/op</small></strong>
+			<span>One cached read per scope</span>
+		</article>
+		<article class="perf__kpi">
+			<p>Runtime dependencies</p>
+			<strong>0 <small>deps</small></strong>
+			<span>TypeScript-first core</span>
+		</article>
+	</div>
+
+	<section class="perf__board" aria-labelledby="perf-board-title">
+		<div class="perf__board-head">
+			<div>
+				<p class="perf__eyebrow">SCENARIO EXPLORER</p>
+				<h3 id="perf-board-title">Compare by scenario</h3>
+			</div>
+			<p class="perf__hint">Works without JavaScript · pick a scenario</p>
+		</div>
+
+		<form class="perf__form">
+			<fieldset class="perf__picker">
+				<legend class="sr-only">Benchmark scenario</legend>
+				{scenarios.map((scenario, index) => (
+					<input
+						class="perf__radio"
+						type="radio"
+						name="perf-scenario"
+						id={scenarioSlug(index, scenario.id)}
+						value={scenario.id}
+						checked={index === 0}
+					/>
+				))}
+				<div class="perf__tabs">
+					{scenarios.map((scenario, index) => (
+						<label
+							class="perf__tab"
+							for={scenarioSlug(index, scenario.id)}
+						>
+							{scenario.name}
+						</label>
+					))}
+				</div>
+			</fieldset>
+
+			<div class="perf__legend" aria-hidden="true">
+				<span><i class="perf__dot perf__dot--craft"></i>di-craft</span>
+				<span><i class="perf__dot"></i>reference containers</span>
+				<span>median ns/op · MAD whisker</span>
+			</div>
+
+			{scenarios.map((scenario, index) => {
+				const id = scenarioSlug(index, scenario.id);
+				const band = plotW / scenario.rows.length;
+				const barW = Math.min(58, band * 0.56);
+				const x0 = chart.left;
+				const baseY = chart.top + plotH;
+				const yOf = (value: number) => chart.top + plotH * (1 - value / scenario.maxY);
+				const summary = scenario.rows
+					.map(
+						(row) =>
+							`${row.subject} ${row.medianText} ns/op ± ${row.madText} MAD`,
+					)
+					.join("; ");
+				return (
+					<figure
+						class="perf__panel"
+						id={`${id}-panel`}
+						data-scenario={scenario.id}
+					>
+						<figcaption class="perf__caption">
+							<span class="perf__panel-title">{scenario.name}</span>
+							<span class="perf__panel-unit">ns/op, lower is better</span>
+						</figcaption>
+						<svg
+							class="perf__svg"
+							viewBox={`0 0 ${chart.width} ${chart.height}`}
+							role="img"
+							aria-labelledby={`${id}-title ${id}-desc`}
+						>
+							<title id={`${id}-title`}>{scenario.name}: median ns/op</title>
+							<desc id={`${id}-desc`}>
+								{`Column chart. ${summary}. Linear scale from zero to ${format(scenario.maxY)} ns/op.`}
+							</desc>
+							{scenario.ticks.map((tick) => (
+								<g>
+									<line
+										class="perf__grid"
+										x1={x0}
+										x2={chart.width - chart.right}
+										y1={yOf(tick)}
+										y2={yOf(tick)}
+									/>
+									<text
+										class="perf__tick"
+										x={chart.left - 10}
+										y={yOf(tick) + 4}
+										text-anchor="end"
+									>
+										{formatTick(tick)}
+									</text>
+								</g>
+							))}
+							{scenario.rows.map((row, rowIndex) => {
+								const cx = chart.left + band * rowIndex + band / 2;
+								const y = yOf(row.medianNs);
+								const h = Math.max(2, baseY - y);
+								const madH = Math.min(40, (row.madNs / scenario.maxY) * plotH);
+								return (
+									<g class="perf__column" data-subject={row.subject}>
+										<rect
+											class={row.craft ? "perf__bar perf__bar--craft" : "perf__bar"}
+											x={cx - barW / 2}
+											y={baseY - h}
+											width={barW}
+											height={h}
+											rx="4"
+										/>
+										<g class={row.craft ? "perf__whisker perf__whisker--craft" : "perf__whisker"}>
+											<line x1={cx} x2={cx} y1={y - madH / 2} y2={y + madH / 2} />
+											<line x1={cx - 5} x2={cx + 5} y1={y - madH / 2} y2={y - madH / 2} />
+											<line x1={cx - 5} x2={cx + 5} y1={y + madH / 2} y2={y + madH / 2} />
+										</g>
+										<text
+											class={row.craft ? "perf__value perf__value--craft" : "perf__value"}
+											x={cx}
+											y={Math.max(12, y - madH / 2 - 6)}
+											text-anchor="middle"
+										>
+											{row.medianText}
+										</text>
+										<text
+											class={row.craft ? "perf__name perf__name--craft" : "perf__name"}
+											x={cx}
+											y={baseY + 20}
+											text-anchor="middle"
+										>
+											{row.subject}
+										</text>
+										<text
+											class={row.craft ? "perf__rank perf__rank--craft" : "perf__rank"}
+											x={cx}
+											y={baseY + 36}
+											text-anchor="middle"
+										>
+											#{rowIndex + 1}
+										</text>
+									</g>
+								);
+							})}
+						</svg>
+						<table class="sr-only">
+							<caption>
+								{scenario.name}: median and MAD in nanoseconds per operation
+							</caption>
+							<thead>
+								<tr>
+									<th scope="col">Container</th>
+									<th scope="col">Median (ns/op)</th>
+									<th scope="col">MAD</th>
+									<th scope="col">Relative</th>
+									<th scope="col">Rank</th>
+								</tr>
+							</thead>
+							<tbody>
+								{scenario.rows.map((row, rowIndex) => (
+									<tr>
+										<th scope="row">{row.subject}</th>
+										<td>{row.medianText}</td>
+										<td>{row.madText}</td>
+										<td>{row.relativeText}</td>
+										<td>{rowIndex + 1}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</figure>
+				);
+			})}
+		</form>
+		<p class="perf__foot">
+			Bars are anchored at zero on a linear scale. MAD whisker is a visual cue;
+			exact medians and MAD are in the chart description and accompanying table.{" "}
+			<a
+				href="https://github.com/bezmen-e/di-craft/blob/main/benchmarks/results/public-2026-12-16T14-15-02-509Z.json"
+			>
+				Open raw results ↗
+			</a>
+		</p>
+	</section>
+</div>
 
 <style>
-	.performance-chart {
-		margin-block: 1.5rem;
+	.perf {
+		--perf-bg: var(--sl-color-gray-7);
+		--perf-surface: var(--sl-color-bg);
+		--perf-text: var(--sl-color-white);
+		--perf-muted: var(--sl-color-gray-3);
+		--perf-line: var(--sl-color-hairline-light);
+		--perf-accent: var(--sl-color-accent);
+		--perf-accent-ink: var(--sl-color-text-accent);
+		--perf-soft: color-mix(in oklab, var(--perf-accent) 8%, var(--perf-surface));
+		margin: 2.25rem 0;
+		padding: clamp(1rem, 2.4vw, 1.75rem) 0 clamp(1rem, 2vw, 1.5rem);
+		border-block: 1px solid var(--perf-line);
+		color: var(--perf-text);
 	}
-	.performance-chart :global(svg) {
+
+	.perf__top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1rem 2rem;
+	}
+
+	.perf__eyebrow {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		margin: 0 0 0.55rem;
+		color: var(--perf-accent-ink);
+		font-size: 0.68rem;
+		font-weight: 700;
+		letter-spacing: 0.13em;
+	}
+
+	.perf__eyebrow::before {
+		width: 0.42rem;
+		height: 0.42rem;
+		border-radius: 999px;
+		background: var(--perf-accent);
+		box-shadow: 0 0 0 0.22rem color-mix(in oklab, var(--perf-accent) 18%, transparent);
+		content: "";
+	}
+
+	.perf h2 {
+		margin: 0;
+		color: var(--perf-text);
+		font-size: clamp(1.45rem, 2.8vw, 1.85rem);
+		font-weight: 600;
+		letter-spacing: -0.025em;
+		line-height: 1.12;
+	}
+
+	.perf__sub,
+	.perf__meta,
+	.perf__hint,
+	.perf__foot {
+		margin: 0.55rem 0 0;
+		color: var(--perf-muted);
+		font-size: 0.82rem;
+		line-height: 1.55;
+	}
+
+	.perf__meta {
+		display: flex;
+		flex-direction: column;
+		gap: 0.18rem;
+		font-variant-numeric: tabular-nums;
+		text-align: right;
+	}
+
+	.perf__kpis > *,
+	.perf__tabs > * {
+		margin-top: 0;
+	}
+
+	.perf__kpis {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-auto-rows: 1fr;
+		align-items: stretch;
+		gap: 0.85rem;
+		margin-top: 1.5rem;
+	}
+
+	.perf__kpi {
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-start;
+		gap: 0.45rem;
+		min-width: 0;
+		min-height: 0;
+		height: 100%;
+		padding: 1.05rem 1.2rem 1.1rem;
+		border: 1px solid var(--perf-line);
+		border-radius: 0.7rem;
+		background: var(--perf-surface);
+	}
+
+	.perf__kpi--lead {
+		position: relative;
+		border-color: color-mix(in oklab, var(--perf-accent) 42%, var(--perf-line));
+		background:
+			radial-gradient(110% 150% at 100% 0%, color-mix(in oklab, var(--perf-accent) 15%, transparent), transparent 55%),
+			var(--perf-soft);
+		overflow: hidden;
+	}
+
+	.perf__kpi--lead::after {
+		position: absolute;
+		right: -2.4rem;
+		bottom: -3.2rem;
+		width: 8.5rem;
+		height: 8.5rem;
+		border: 1px solid color-mix(in oklab, var(--perf-accent) 22%, transparent);
+		border-radius: 999px;
+		pointer-events: none;
+		content: "";
+	}
+
+	.perf__kpi p {
+		margin: 0;
+		color: var(--perf-muted);
+		font-size: 0.72rem;
+		font-weight: 500;
+		line-height: 1.35;
+	}
+
+	.perf__kpi strong {
+		color: var(--perf-text);
+		font-size: clamp(1.35rem, 2.3vw, 1.72rem);
+		font-variant-numeric: tabular-nums;
+		font-weight: 650;
+		letter-spacing: -0.035em;
+		line-height: 1.08;
+	}
+
+	.perf__kpi strong small {
+		color: var(--perf-muted);
+		font-size: 0.65rem;
+		font-weight: 500;
+		letter-spacing: 0;
+	}
+
+	.perf__kpi--lead strong {
+		font-size: clamp(1.6rem, 2.6vw, 1.95rem);
+		color: var(--perf-accent-ink);
+	}
+
+	.perf__kpi > span {
+		color: var(--perf-muted);
+		font-size: 0.72rem;
+		line-height: 1.4;
+	}
+
+	.perf__kpi--lead > span {
+		display: inline-flex;
+		align-self: flex-start;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.18rem 0.48rem;
+		border-radius: 999px;
+		background: color-mix(in oklab, var(--perf-accent) 13%, transparent);
+		color: var(--perf-accent-ink);
+		font-weight: 600;
+	}
+
+	.perf__board {
+		margin-top: 1.65rem;
+		padding-top: 1.3rem;
+		border-top: 1px solid var(--perf-line);
+	}
+
+	.perf__board-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 0.5rem 1rem;
+	}
+
+	.perf__board h3 {
+		margin: 0;
+		color: var(--perf-text);
+		font-size: 1.2rem;
+		font-weight: 600;
+		letter-spacing: -0.015em;
+		line-height: 1.2;
+	}
+
+	.perf__hint {
+		margin: 0;
+		font-size: 0.74rem;
+	}
+
+	.perf__form {
+		margin: 0;
+	}
+
+	.perf__picker {
+		position: relative;
+		min-inline-size: 0;
+		margin: 1rem 0 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.perf__radio {
+		position: absolute;
+		overflow: hidden;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		border: 0;
+		clip: rect(0 0 0 0);
+		clip-path: inset(50%);
+		white-space: nowrap;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.perf__tabs {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-auto-rows: 2.9rem;
+		gap: 0.4rem;
+		width: 100%;
+	}
+
+	.perf__tab {
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		gap: 0.5rem;
+		overflow: hidden;
+		height: 100%;
+		padding: 0.5rem 0.8rem;
+		border: 1px solid var(--perf-line);
+		border-radius: 0.55rem;
+		background: var(--perf-surface);
+		color: var(--perf-muted);
+		cursor: pointer;
+		font-size: 0.76rem;
+		line-height: 1.3;
+		text-align: left;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		transition:
+			border-color 120ms ease,
+			background-color 120ms ease,
+			color 120ms ease;
+	}
+
+	.perf__tab:hover {
+		border-color: color-mix(in oklab, var(--perf-accent) 50%, var(--perf-line));
+		color: var(--perf-text);
+	}
+
+	.perf__tab::before {
+		flex: none;
+		width: 0.42rem;
+		height: 0.42rem;
+		border: 1.5px solid color-mix(in oklab, var(--perf-muted) 65%, transparent);
+		border-radius: 999px;
+		content: "";
+	}
+
+	.perf__radio:checked + .perf__tab {
+		border-color: var(--sl-color-accent-high);
+		background: var(--sl-color-accent-high);
+		box-shadow: 0 0 0 2px color-mix(in oklab, var(--perf-accent) 22%, transparent);
+		color: #fff;
+		font-weight: 650;
+	}
+
+	:root[data-theme="dark"] .perf__radio:checked + .perf__tab {
+		border-color: var(--perf-accent);
+		background: var(--perf-accent);
+		color: #000;
+	}
+
+	.perf__radio:checked + .perf__tab::before {
+		border-color: currentcolor;
+		background: currentcolor;
+	}
+
+	.perf__radio:focus-visible + .perf__tab {
+		outline: 2px solid var(--perf-accent-ink);
+		outline-offset: 2px;
+	}
+
+	.perf table.sr-only {
+		/* Keep the table for assistive tech while preventing table intrinsic width
+		   from expanding the page on narrow screens. */
 		display: block;
+		position: absolute;
+		left: -10000px;
+		top: auto;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* Native radio + :has() switching hides only the inactive charts. */
+	.perf__form:has(:checked) .perf__panel {
+		display: none;
+	}
+
+	.perf__form:has(:nth-of-type(1):checked) .perf__panel:nth-of-type(1),
+	.perf__form:has(:nth-of-type(2):checked) .perf__panel:nth-of-type(2),
+	.perf__form:has(:nth-of-type(3):checked) .perf__panel:nth-of-type(3),
+	.perf__form:has(:nth-of-type(4):checked) .perf__panel:nth-of-type(4),
+	.perf__form:has(:nth-of-type(5):checked) .perf__panel:nth-of-type(5),
+	.perf__form:has(:nth-of-type(6):checked) .perf__panel:nth-of-type(6),
+	.perf__form:has(:nth-of-type(7):checked) .perf__panel:nth-of-type(7),
+	.perf__form:has(:nth-of-type(8):checked) .perf__panel:nth-of-type(8),
+	.perf__form:has(:nth-of-type(9):checked) .perf__panel:nth-of-type(9),
+	.perf__form:has(:nth-of-type(10):checked) .perf__panel:nth-of-type(10),
+	.perf__form:has(:nth-of-type(11):checked) .perf__panel:nth-of-type(11) {
+		display: block;
+	}
+
+	.perf__legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem 1.25rem;
+		margin: 1.15rem 0 0;
+		color: var(--perf-muted);
+		font-size: 0.72rem;
+	}
+
+	.perf__legend span {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+	}
+
+	.perf__dot {
+		width: 0.52rem;
+		height: 0.52rem;
+		border-radius: 50%;
+		background: color-mix(in oklab, var(--perf-accent) 24%, var(--sl-color-gray-3));
+	}
+
+	.perf__dot--craft {
+		background: var(--perf-accent);
+	}
+
+	.perf__panel {
+		margin: 0.55rem 0 0;
+		padding: 0;
+		border: 1px solid var(--perf-line);
+		border-radius: 0.8rem;
+		background: var(--perf-surface);
+		overflow: hidden;
+	}
+
+	.perf__caption {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.3rem 0.75rem;
+		padding: 0.85rem 1.1rem 0;
+	}
+
+	.perf__panel-title {
+		color: var(--perf-text);
+		font-size: 0.95rem;
+		font-weight: 650;
+	}
+
+	.perf__panel-unit {
+		padding: 0.14rem 0.46rem;
+		border-radius: 999px;
+		background: var(--perf-bg);
+		color: var(--perf-muted);
+		font-size: 0.7rem;
+	}
+
+	.perf__svg {
+		display: block;
+		width: 100%;
 		height: auto;
+		padding: 0.15rem 0.8rem 0.7rem;
+		overflow: visible;
+		font-family: var(--sl-font);
+	}
+
+	.perf__grid {
+		stroke: var(--perf-line);
+		stroke-width: 1;
+	}
+
+	.perf__tick {
+		fill: var(--perf-muted);
+		font-size: 11px;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.perf__bar {
+		fill: color-mix(in oklab, var(--perf-accent) 28%, var(--sl-color-gray-3));
+		transition: fill 140ms ease;
+	}
+
+	.perf__bar--craft {
+		fill: var(--perf-accent);
+	}
+
+	.perf__whisker {
+		stroke: color-mix(in oklab, var(--perf-text) 60%, transparent);
+		stroke-width: 1.25;
+		shape-rendering: crispEdges;
+	}
+
+	.perf__whisker--craft {
+		stroke: var(--perf-text);
+	}
+
+	.perf__value {
+		fill: var(--perf-muted);
+		font-size: 11px;
+		font-variant-numeric: tabular-nums;
+		font-weight: 600;
+	}
+
+	.perf__value--craft {
+		fill: var(--perf-accent-ink);
+	}
+
+	.perf__name {
+		fill: var(--perf-muted);
+		font-size: 11px;
+		font-weight: 500;
+	}
+
+	.perf__name--craft {
+		fill: var(--perf-text);
+		font-weight: 700;
+	}
+
+	.perf__rank {
+		fill: var(--perf-muted);
+		font-size: 10px;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.perf__rank--craft {
+		fill: var(--perf-accent-ink);
+	}
+
+	.perf__foot {
+		margin-top: 0.9rem;
+		font-size: 0.73rem;
+	}
+
+	.perf__foot a {
+		color: var(--perf-accent-ink);
+		text-underline-offset: 0.2em;
+	}
+
+	.perf__foot a:focus-visible {
+		outline: 2px solid var(--perf-accent-ink);
+		outline-offset: 3px;
+	}
+
+	@media (max-width: 52rem) {
+		.perf__meta {
+			align-items: flex-start;
+			text-align: left;
+		}
+	}
+
+	@media (max-width: 40rem) {
+		.perf__kpis {
+			grid-template-columns: 1fr;
+		}
+
+		.perf__tabs {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-auto-rows: 2.5rem;
+		}
+
+		.perf__tab {
+			padding: 0.4rem 0.65rem;
+			font-size: 0.72rem;
+		}
+
+		.perf__svg {
+			padding-inline: 0.25rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.perf__tab,
+		.perf__bar {
+			transition: none;
+		}
 	}
 </style>
