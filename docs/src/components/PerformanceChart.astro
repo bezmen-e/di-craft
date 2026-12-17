@@ -1,37 +1,15 @@
 ---
 import raw from "../../../benchmarks/results/public-2026-12-16T14-15-02-509Z.json";
 import { aggregateRun } from "../../../benchmarks/scripts/report-benchmarks.ts";
+// biome-ignore lint/correctness/noUnusedImports: Astro uses this import in the template below.
+import PerformancePanel from "./PerformancePanel.astro";
+// biome-ignore assist/source/organizeImports: sorted after Astro imports.
+// biome-ignore lint/correctness/noUnusedImports: Astro uses scenarioSlug in template.
+import { type Scenario, scenarioSlug } from "./performance-chart.ts";
 
 // Build-time only: every scenario is rendered as an SVG column chart and a real
 // data table into the HTML. No client framework and no JavaScript are shipped.
 // Switching scenarios uses a native radio group and CSS `:has()`.
-
-interface Row {
-	subject: string;
-	medianNs: number;
-	madNs: number;
-	medianText: string;
-	madText: string;
-	relativeText: string;
-	craft: boolean;
-}
-
-interface Scenario {
-	id: string;
-	name: string;
-	rows: Row[];
-	maxY: number;
-	ticks: number[];
-}
-
-const chart = {
-	width: 760,
-	height: 300,
-	left: 56,
-	right: 18,
-	top: 22,
-	bottom: 48,
-};
 
 const scenarios: Scenario[] = aggregateRun(raw).map((scenario) => {
 	const rows = scenario.results
@@ -79,27 +57,6 @@ const warmCraft = warm?.rows.find((row) => row.craft);
 const totalSubjects = new Set(
 	scenarios.flatMap((s) => s.rows.map((r) => r.subject)),
 ).size;
-// biome-ignore lint/correctness/noUnusedVariables: Astro reads template values.
-const formatTick = (value: number) =>
-	value >= 1000
-		? `${Number((value / 1000).toFixed(1))}k`
-		: Number.isInteger(value)
-			? String(value)
-			: value.toFixed(1);
-// biome-ignore lint/correctness/noUnusedVariables: Astro reads template values.
-const plotW = chart.width - chart.left - chart.right;
-// biome-ignore lint/correctness/noUnusedVariables: Astro reads template values.
-const plotH = chart.height - chart.top - chart.bottom;
-// biome-ignore lint/correctness/noUnusedVariables: Astro reads template values.
-const format = (value: number) =>
-	value >= 1000
-		? value.toFixed(1)
-		: value >= 100
-			? value.toFixed(2)
-			: value.toFixed(3);
-// biome-ignore lint/correctness/noUnusedVariables: Astro reads template values.
-const scenarioSlug = (index: number, id: string) =>
-	`perf-scenario-${index + 1}-${id}`;
 ---
 
 <div class="perf not-content">
@@ -183,134 +140,9 @@ const scenarioSlug = (index: number, id: string) =>
 				<span>median ns/op · MAD whisker</span>
 			</div>
 
-			{scenarios.map((scenario, index) => {
-				const id = scenarioSlug(index, scenario.id);
-				const band = plotW / scenario.rows.length;
-				const barW = Math.min(58, band * 0.56);
-				const x0 = chart.left;
-				const baseY = chart.top + plotH;
-				const yOf = (value: number) => chart.top + plotH * (1 - value / scenario.maxY);
-				const summary = scenario.rows
-					.map(
-						(row) =>
-							`${row.subject} ${row.medianText} ns/op ± ${row.madText} MAD`,
-					)
-					.join("; ");
-				return (
-					<figure
-						class="perf__panel"
-						id={`${id}-panel`}
-						data-scenario={scenario.id}
-					>
-						<figcaption class="perf__caption">
-							<span class="perf__panel-title">{scenario.name}</span>
-							<span class="perf__panel-unit">ns/op, lower is better</span>
-						</figcaption>
-						<svg
-							class="perf__svg"
-							viewBox={`0 0 ${chart.width} ${chart.height}`}
-							role="img"
-							aria-labelledby={`${id}-title ${id}-desc`}
-						>
-							<title id={`${id}-title`}>{scenario.name}: median ns/op</title>
-							<desc id={`${id}-desc`}>
-								{`Column chart. ${summary}. Linear scale from zero to ${format(scenario.maxY)} ns/op.`}
-							</desc>
-							{scenario.ticks.map((tick) => (
-								<g>
-									<line
-										class="perf__grid"
-										x1={x0}
-										x2={chart.width - chart.right}
-										y1={yOf(tick)}
-										y2={yOf(tick)}
-									/>
-									<text
-										class="perf__tick"
-										x={chart.left - 10}
-										y={yOf(tick) + 4}
-										text-anchor="end"
-									>
-										{formatTick(tick)}
-									</text>
-								</g>
-							))}
-							{scenario.rows.map((row, rowIndex) => {
-								const cx = chart.left + band * rowIndex + band / 2;
-								const y = yOf(row.medianNs);
-								const h = Math.max(2, baseY - y);
-								const madH = Math.min(40, (row.madNs / scenario.maxY) * plotH);
-								return (
-									<g class="perf__column" data-subject={row.subject}>
-										<rect
-											class={row.craft ? "perf__bar perf__bar--craft" : "perf__bar"}
-											x={cx - barW / 2}
-											y={baseY - h}
-											width={barW}
-											height={h}
-											rx="4"
-										/>
-										<g class={row.craft ? "perf__whisker perf__whisker--craft" : "perf__whisker"}>
-											<line x1={cx} x2={cx} y1={y - madH / 2} y2={y + madH / 2} />
-											<line x1={cx - 5} x2={cx + 5} y1={y - madH / 2} y2={y - madH / 2} />
-											<line x1={cx - 5} x2={cx + 5} y1={y + madH / 2} y2={y + madH / 2} />
-										</g>
-										<text
-											class={row.craft ? "perf__value perf__value--craft" : "perf__value"}
-											x={cx}
-											y={Math.max(12, y - madH / 2 - 6)}
-											text-anchor="middle"
-										>
-											{row.medianText}
-										</text>
-										<text
-											class={row.craft ? "perf__name perf__name--craft" : "perf__name"}
-											x={cx}
-											y={baseY + 20}
-											text-anchor="middle"
-										>
-											{row.subject}
-										</text>
-										<text
-											class={row.craft ? "perf__rank perf__rank--craft" : "perf__rank"}
-											x={cx}
-											y={baseY + 36}
-											text-anchor="middle"
-										>
-											#{rowIndex + 1}
-										</text>
-									</g>
-								);
-							})}
-						</svg>
-						<table class="sr-only">
-							<caption>
-								{scenario.name}: median and MAD in nanoseconds per operation
-							</caption>
-							<thead>
-								<tr>
-									<th scope="col">Container</th>
-									<th scope="col">Median (ns/op)</th>
-									<th scope="col">MAD</th>
-									<th scope="col">Relative</th>
-									<th scope="col">Rank</th>
-								</tr>
-							</thead>
-							<tbody>
-								{scenario.rows.map((row, rowIndex) => (
-									<tr>
-										<th scope="row">{row.subject}</th>
-										<td>{row.medianText}</td>
-										<td>{row.madText}</td>
-										<td>{row.relativeText}</td>
-										<td>{rowIndex + 1}</td>
-									</tr>
-								))}
-							</tbody>
-						</table>
-					</figure>
-				);
-			})}
+			{scenarios.map((scenario, index) => (
+				<PerformancePanel scenario={scenario} index={index} />
+			))}
 		</form>
 		<p class="perf__foot">
 			Bars are anchored at zero on a linear scale. MAD whisker is a visual cue;
@@ -616,7 +448,7 @@ const scenarioSlug = (index: number, id: string) =>
 		outline-offset: 2px;
 	}
 
-	.perf table.sr-only {
+	.perf :global(table.sr-only) {
 		/* Keep the table for assistive tech while preventing table intrinsic width
 		   from expanding the page on narrow screens. */
 		display: block;
@@ -632,21 +464,21 @@ const scenarioSlug = (index: number, id: string) =>
 	}
 
 	/* Native radio + :has() switching hides only the inactive charts. */
-	.perf__form:has(:checked) .perf__panel {
+	.perf__form:has(:checked) :global(.perf__panel) {
 		display: none;
 	}
 
-	.perf__form:has(:nth-of-type(1):checked) .perf__panel:nth-of-type(1),
-	.perf__form:has(:nth-of-type(2):checked) .perf__panel:nth-of-type(2),
-	.perf__form:has(:nth-of-type(3):checked) .perf__panel:nth-of-type(3),
-	.perf__form:has(:nth-of-type(4):checked) .perf__panel:nth-of-type(4),
-	.perf__form:has(:nth-of-type(5):checked) .perf__panel:nth-of-type(5),
-	.perf__form:has(:nth-of-type(6):checked) .perf__panel:nth-of-type(6),
-	.perf__form:has(:nth-of-type(7):checked) .perf__panel:nth-of-type(7),
-	.perf__form:has(:nth-of-type(8):checked) .perf__panel:nth-of-type(8),
-	.perf__form:has(:nth-of-type(9):checked) .perf__panel:nth-of-type(9),
-	.perf__form:has(:nth-of-type(10):checked) .perf__panel:nth-of-type(10),
-	.perf__form:has(:nth-of-type(11):checked) .perf__panel:nth-of-type(11) {
+	.perf__form:has(:nth-of-type(1):checked) :global(.perf__panel:nth-of-type(1)),
+	.perf__form:has(:nth-of-type(2):checked) :global(.perf__panel:nth-of-type(2)),
+	.perf__form:has(:nth-of-type(3):checked) :global(.perf__panel:nth-of-type(3)),
+	.perf__form:has(:nth-of-type(4):checked) :global(.perf__panel:nth-of-type(4)),
+	.perf__form:has(:nth-of-type(5):checked) :global(.perf__panel:nth-of-type(5)),
+	.perf__form:has(:nth-of-type(6):checked) :global(.perf__panel:nth-of-type(6)),
+	.perf__form:has(:nth-of-type(7):checked) :global(.perf__panel:nth-of-type(7)),
+	.perf__form:has(:nth-of-type(8):checked) :global(.perf__panel:nth-of-type(8)),
+	.perf__form:has(:nth-of-type(9):checked) :global(.perf__panel:nth-of-type(9)),
+	.perf__form:has(:nth-of-type(10):checked) :global(.perf__panel:nth-of-type(10)),
+	.perf__form:has(:nth-of-type(11):checked) :global(.perf__panel:nth-of-type(11)) {
 		display: block;
 	}
 
@@ -674,108 +506,6 @@ const scenarioSlug = (index: number, id: string) =>
 
 	.perf__dot--craft {
 		background: var(--perf-accent);
-	}
-
-	.perf__panel {
-		margin: 0.55rem 0 0;
-		padding: 0;
-		border: 1px solid var(--perf-line);
-		border-radius: 0.8rem;
-		background: var(--perf-surface);
-		overflow: hidden;
-	}
-
-	.perf__caption {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.3rem 0.75rem;
-		padding: 0.85rem 1.1rem 0;
-	}
-
-	.perf__panel-title {
-		color: var(--perf-text);
-		font-size: 0.95rem;
-		font-weight: 650;
-	}
-
-	.perf__panel-unit {
-		padding: 0.14rem 0.46rem;
-		border-radius: 999px;
-		background: var(--perf-bg);
-		color: var(--perf-muted);
-		font-size: 0.7rem;
-	}
-
-	.perf__svg {
-		display: block;
-		width: 100%;
-		height: auto;
-		padding: 0.15rem 0.8rem 0.7rem;
-		overflow: visible;
-		font-family: var(--sl-font);
-	}
-
-	.perf__grid {
-		stroke: var(--perf-line);
-		stroke-width: 1;
-	}
-
-	.perf__tick {
-		fill: var(--perf-muted);
-		font-size: 11px;
-		font-variant-numeric: tabular-nums;
-	}
-
-	.perf__bar {
-		fill: color-mix(in oklab, var(--perf-accent) 28%, var(--sl-color-gray-3));
-		transition: fill 140ms ease;
-	}
-
-	.perf__bar--craft {
-		fill: var(--perf-accent);
-	}
-
-	.perf__whisker {
-		stroke: color-mix(in oklab, var(--perf-text) 60%, transparent);
-		stroke-width: 1.25;
-		shape-rendering: crispEdges;
-	}
-
-	.perf__whisker--craft {
-		stroke: var(--perf-text);
-	}
-
-	.perf__value {
-		fill: var(--perf-muted);
-		font-size: 11px;
-		font-variant-numeric: tabular-nums;
-		font-weight: 600;
-	}
-
-	.perf__value--craft {
-		fill: var(--perf-accent-ink);
-	}
-
-	.perf__name {
-		fill: var(--perf-muted);
-		font-size: 11px;
-		font-weight: 500;
-	}
-
-	.perf__name--craft {
-		fill: var(--perf-text);
-		font-weight: 700;
-	}
-
-	.perf__rank {
-		fill: var(--perf-muted);
-		font-size: 10px;
-		font-variant-numeric: tabular-nums;
-	}
-
-	.perf__rank--craft {
-		fill: var(--perf-accent-ink);
 	}
 
 	.perf__foot {
@@ -821,8 +551,7 @@ const scenarioSlug = (index: number, id: string) =>
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.perf__tab,
-		.perf__bar {
+		.perf__tab {
 			transition: none;
 		}
 	}

@@ -1,0 +1,265 @@
+---
+import type { Scenario } from "./performance-chart.ts";
+import * as chartUtils from "./performance-chart.ts";
+
+const chart = chartUtils.chart;
+const plotH = chartUtils.plotH;
+const plotW = chartUtils.plotW;
+const scenarioSlug = chartUtils.scenarioSlug;
+
+// biome-ignore lint/correctness/noUnusedVariables: Astro reads the Props interface.
+interface Props {
+	scenario: Scenario;
+	index: number;
+}
+
+const { scenario, index } = Astro.props;
+// biome-ignore lint/correctness/noUnusedVariables: Astro reads template values.
+const id = scenarioSlug(index, scenario.id);
+const band = plotW / scenario.rows.length;
+// biome-ignore lint/correctness/noUnusedVariables: Astro reads template values.
+const barW = Math.min(58, band * 0.56);
+// biome-ignore lint/correctness/noUnusedVariables: Astro reads template values.
+const x0 = chart.left;
+// biome-ignore lint/correctness/noUnusedVariables: Astro reads template values.
+const baseY = chart.top + plotH;
+// biome-ignore lint/correctness/noUnusedVariables: Astro reads template values.
+const yOf = (value: number) => chart.top + plotH * (1 - value / scenario.maxY);
+// biome-ignore lint/correctness/noUnusedVariables: Astro reads template values.
+const summary = scenario.rows
+	.map((row) => `${row.subject} ${row.medianText} ns/op ± ${row.madText} MAD`)
+	.join("; ");
+---
+
+
+<figure
+						class="perf__panel"
+						id={`${id}-panel`}
+						data-scenario={scenario.id}
+					>
+						<figcaption class="perf__caption">
+							<span class="perf__panel-title">{scenario.name}</span>
+							<span class="perf__panel-unit">ns/op, lower is better</span>
+						</figcaption>
+						<svg
+							class="perf__svg"
+							viewBox={`0 0 ${chart.width} ${chart.height}`}
+							role="img"
+							aria-labelledby={`${id}-title ${id}-desc`}
+						>
+							<title id={`${id}-title`}>{scenario.name}: median ns/op</title>
+							<desc id={`${id}-desc`}>
+								{`Column chart. ${summary}. Linear scale from zero to ${chartUtils.format(scenario.maxY)} ns/op.`}
+							</desc>
+							{scenario.ticks.map((tick) => (
+								<g>
+									<line
+										class="perf__grid"
+										x1={x0}
+										x2={chart.width - chart.right}
+										y1={yOf(tick)}
+										y2={yOf(tick)}
+									/>
+									<text
+										class="perf__tick"
+										x={chart.left - 10}
+										y={yOf(tick) + 4}
+										text-anchor="end"
+									>
+										{chartUtils.formatTick(tick)}
+									</text>
+								</g>
+							))}
+							{scenario.rows.map((row, rowIndex) => {
+								const cx = chart.left + band * rowIndex + band / 2;
+								const y = yOf(row.medianNs);
+								const h = Math.max(2, baseY - y);
+								const madH = Math.min(40, (row.madNs / scenario.maxY) * plotH);
+								return (
+									<g class="perf__column" data-subject={row.subject}>
+										<rect
+											class={row.craft ? "perf__bar perf__bar--craft" : "perf__bar"}
+											x={cx - barW / 2}
+											y={baseY - h}
+											width={barW}
+											height={h}
+											rx="4"
+										/>
+										<g class={row.craft ? "perf__whisker perf__whisker--craft" : "perf__whisker"}>
+											<line x1={cx} x2={cx} y1={y - madH / 2} y2={y + madH / 2} />
+											<line x1={cx - 5} x2={cx + 5} y1={y - madH / 2} y2={y - madH / 2} />
+											<line x1={cx - 5} x2={cx + 5} y1={y + madH / 2} y2={y + madH / 2} />
+										</g>
+										<text
+											class={row.craft ? "perf__value perf__value--craft" : "perf__value"}
+											x={cx}
+											y={Math.max(12, y - madH / 2 - 6)}
+											text-anchor="middle"
+										>
+											{row.medianText}
+										</text>
+										<text
+											class={row.craft ? "perf__name perf__name--craft" : "perf__name"}
+											x={cx}
+											y={baseY + 20}
+											text-anchor="middle"
+										>
+											{row.subject}
+										</text>
+										<text
+											class={row.craft ? "perf__rank perf__rank--craft" : "perf__rank"}
+											x={cx}
+											y={baseY + 36}
+											text-anchor="middle"
+										>
+											#{rowIndex + 1}
+										</text>
+									</g>
+								);
+							})}
+						</svg>
+						<table class="sr-only">
+							<caption>
+								{scenario.name}: median and MAD in nanoseconds per operation
+							</caption>
+							<thead>
+								<tr>
+									<th scope="col">Container</th>
+									<th scope="col">Median (ns/op)</th>
+									<th scope="col">MAD</th>
+									<th scope="col">Relative</th>
+									<th scope="col">Rank</th>
+								</tr>
+							</thead>
+							<tbody>
+								{scenario.rows.map((row, rowIndex) => (
+									<tr>
+										<th scope="row">{row.subject}</th>
+										<td>{row.medianText}</td>
+										<td>{row.madText}</td>
+										<td>{row.relativeText}</td>
+										<td>{rowIndex + 1}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</figure>
+
+<style>
+	:global(.perf__panel) {
+		margin: 0.55rem 0 0;
+		padding: 0;
+		border: 1px solid var(--perf-line);
+		border-radius: 0.8rem;
+		background: var(--perf-surface);
+		overflow: hidden;
+	}
+
+	:global(.perf__caption) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.3rem 0.75rem;
+		padding: 0.85rem 1.1rem 0;
+	}
+
+	:global(.perf__panel-title) {
+		color: var(--perf-text);
+		font-size: 0.95rem;
+		font-weight: 650;
+	}
+
+	:global(.perf__panel-unit) {
+		padding: 0.14rem 0.46rem;
+		border-radius: 999px;
+		background: var(--perf-bg);
+		color: var(--perf-muted);
+		font-size: 0.7rem;
+	}
+
+	:global(.perf__svg) {
+		display: block;
+		width: 100%;
+		height: auto;
+		padding: 0.15rem 0.8rem 0.7rem;
+		overflow: visible;
+		font-family: var(--sl-font);
+	}
+
+	:global(.perf__grid) {
+		stroke: var(--perf-line);
+		stroke-width: 1;
+	}
+
+	:global(.perf__tick) {
+		fill: var(--perf-muted);
+		font-size: 11px;
+		font-variant-numeric: tabular-nums;
+	}
+
+	:global(.perf__bar) {
+		fill: color-mix(in oklab, var(--perf-accent) 28%, var(--sl-color-gray-3));
+		transition: fill 140ms ease;
+	}
+
+	:global(.perf__bar--craft) {
+		fill: var(--perf-accent);
+	}
+
+	:global(.perf__whisker) {
+		stroke: color-mix(in oklab, var(--perf-text) 60%, transparent);
+		stroke-width: 1.25;
+		shape-rendering: crispEdges;
+	}
+
+	:global(.perf__whisker--craft) {
+		stroke: var(--perf-text);
+	}
+
+	:global(.perf__value) {
+		fill: var(--perf-muted);
+		font-size: 11px;
+		font-variant-numeric: tabular-nums;
+		font-weight: 600;
+	}
+
+	:global(.perf__value--craft) {
+		fill: var(--perf-accent-ink);
+	}
+
+	:global(.perf__name) {
+		fill: var(--perf-muted);
+		font-size: 11px;
+		font-weight: 500;
+	}
+
+	:global(.perf__name--craft) {
+		fill: var(--perf-text);
+		font-weight: 700;
+	}
+
+	:global(.perf__rank) {
+		fill: var(--perf-muted);
+		font-size: 10px;
+		font-variant-numeric: tabular-nums;
+	}
+
+	:global(.perf__rank--craft) {
+		fill: var(--perf-accent-ink);
+	}
+
+
+</style>
+<style>
+	@media (max-width: 40rem) {
+		:global(.perf__svg) {
+			padding-inline: 0.25rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:global(.perf__bar) {
+			transition: none;
+		}
+	}
+</style>
