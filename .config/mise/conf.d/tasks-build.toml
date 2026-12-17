@@ -62,3 +62,7 @@ run = "mise run //docs:dev"
 [tasks."preview:docs"]
 description = "Preview the documentation production build"
 run = "mise run //docs:preview"
+
+[tasks."check:size"]
+description = "Check package and entry-point size budgets"
+run = "mise run --no-deps //packages/di-craft:check:size"

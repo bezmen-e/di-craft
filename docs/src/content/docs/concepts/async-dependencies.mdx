@@ -1,0 +1,85 @@
+---
+title: Async dependencies
+description: Model asynchronous initialization explicitly with Promise tokens.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+`container.get()` is synchronous: it either returns a cached value or builds the
+graph immediately. There is no `getAsync()`. This is deliberate — a sync graph
+keeps lifetimes and disposal deterministic — but async resources (database
+connections, HTTP clients, file handles) still fit the container.
+
+## Register a Promise token
+
+Make the token carry a `Promise<T>` and register the resource as a value or
+factory:
+
+```ts
+import { createToken, provideValue, createContainer } from "di-craft";
+
+const DB = createToken<Promise<Database>>("DB");
+
+const container = createContainer([
+  provideValue(DB, openDatabase()),
+]);
+```
+
+Consumers await the resolved promise:
+
+```ts
+const db = await container.get(DB);
+```
+
+The container does not await initialization. The promise is created once when
+the provider is evaluated and shared by every consumer of the token.
+
+## Create the resource in a scoped boundary
+
+For per-request resources, open the resource when the request scope starts and
+dispose it with the scope. The async factory can live inside the explicit
+request callback:
+
+```ts
+await runWithFreshRequestContainer({
+  run: async (container) => {
+    const db = await openDatabase();
+    container.register(
+      provideFactory(DB, {
+        useFactory: () => db,
+        onDispose: () => db.close(),
+      }),
+    );
+    const users = await container.get(USERS).list();
+    return Response.json(users);
+  },
+});
+```
+
+Or make the token a `Promise<T>` so all consumers share the same pending work:
+
+```ts
+provideFactory(DB, {
+  scope: Scopes.Scoped,
+  useFactory: () => openDatabase(),
+});
+```
+
+Register the resolved handle with `provideFactory` when you need `onDispose`;
+the hook receives the handle, not the pending promise, so teardown can await the
+close.
+
+## Failures and disposal
+
+- A rejected promise rejects every `await container.get(TOKEN)`. If you need
+  retry semantics, retry at the application layer and register a new value.
+- `onDispose` is only supported for cached providers. Transient providers
+  cannot declare disposal hooks because they are never tracked.
+- Disposal awaits async hooks. Do not detach work that still reads a disposed
+  scope; await it inside the request callback instead.
+
+<Aside type="tip" title="Keep the graph synchronous">
+	Prefer ready handles or `Promise<T>` values over awaiting inside a factory.
+	The resolver never awaits a provider, so an `async` factory returning a
+	native Promise must type its token as `Promise<T>` and consumers must await.
+</Aside>

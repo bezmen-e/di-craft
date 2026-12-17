@@ -18,6 +18,7 @@
 		"benchmarks:test": "mise run //benchmarks:test",
 		"benchmarks:typecheck": "mise run //benchmarks:typecheck",
 		"build:lib": "mise run build:lib",
+		"check:size": "mise run check:size",
 		"build:docs": "mise run build:docs",
 		"changeset": "changeset",
 		"ci": "mise run ci",

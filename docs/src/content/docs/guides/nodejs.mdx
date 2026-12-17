@@ -47,6 +47,11 @@ import { createNodeDi } from "di-craft/node";
 
 <CodeBlock code={asyncContextExample} title="examples/node/async-context.ts" />
 
+A complete Node HTTP server example that runs `runWithRequestContainer()` for
+each incoming request is available in
+`docs/examples/node/http-server.ts`; it is type-checked with the other docs
+examples.
+
 `getRequestContainer()` works only inside `runWithRequestContainer()`. Calling it
 outside an active async scope throws a clear error.
 

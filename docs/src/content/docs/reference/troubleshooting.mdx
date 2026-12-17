@@ -1,0 +1,42 @@
+---
+title: Troubleshooting
+description: Error index for di-craft — what each error means and how to fix it.
+---
+
+Every library error extends `DiError` and carries a stable `name`, so branching
+on `error.name` survives minification.
+
+## Error index
+
+| Error | What it means | Usually caused by | Fix |
+| --- | --- | --- | --- |
+| `DiError` | Base class for library errors | | Catch subclasses or match `name` |
+| `MissingProviderError` | No provider is registered for a token in this container or its parents | | Register it in the container or an ancestor; check token identity |
+| `DuplicateProviderError` | A token was registered twice in the same container | | Remove the duplicate or pass `{ allowOverride: true }` to replace it |
+| `CircularDependencyError` | Provider dependencies form a cycle (`A -> B -> A`) | | Break the cycle with a factory, lazy value, or split the service |
+| `InvalidDependencyError` | A dependency declaration is missing or malformed | | Check the `deps` map for `undefined` entries |
+| `InvalidProviderError` | A scope, disposal hook, override, or dependency graph is invalid | | See the message: transient `onDispose`, incompatible lifetimes, or override of a live disposable |
+| `ContainerParentError` | `createChildContainer()` received a parent not created by di-craft | | Pass a container from `createContainer()` or `createChildContainer()` |
+| `HydrationSchemaError` | A hydration schema contains an invalid token entry | | Use a non-empty token map; each value must be a token |
+| `MissingHydrationSnapshotError` | A snapshot lacks a key required by the schema | | Dehydrate the same schema you hydrate; wait for the streamed snapshot |
+| `NextRuntimeError` | A server-only Next.js helper was called in a browser runtime | | Move `di-craft/next/server` imports into a server-only module |
+| `NodeRequestScopeError` | `getRequestContainer()` was called outside an active `runWithRequestContainer()` | | Await inside the request callback or re-enter a fresh request scope |
+
+## Common situations
+
+- **"Provider for token X is not registered"** — tokens are compared by identity.
+  Defining the same `createToken()` twice creates two different tokens even with
+  the same name. Define tokens in one module and import them.
+- **"A longer-lived provider would capture a shorter-lived one"** — a singleton
+  cannot depend on a scoped or transient provider. Widen the dependency scope or
+  narrow the consumer scope; see [Containers and scopes](/concepts/containers-and-scopes#scopes).
+- **"onDispose is not supported for transient providers"** — transient instances
+  are not tracked. Use `scoped` or `singleton` if you need cleanup.
+- **`onDispose` did not run in an RSC** — `getRequestContainer()` is render-cached
+  and never disposed by the adapter. Use an explicit request boundary; see
+  [Disposal](/concepts/disposal).
+- **Async dependencies** — use a `Promise<T>` token or register the resolved
+  handle via `provideValue`; see [Async dependencies](/concepts/async-dependencies).
+- **`ContainerParentError`** — pass a container created by `createContainer()` or
+  `createChildContainer()` as the parent; foreign container implementations are
+  rejected to prevent losing the parent chain.

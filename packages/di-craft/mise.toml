@@ -55,6 +55,11 @@ sources = [
 ]
 outputs = ["dist/**/*"]
 
+[tasks."check:size"]
+description = "Check package and entry-point size budgets against the recorded baseline"
+run = "bun scripts/check-size.ts"
+depends = ["build"]
+
 [tasks.checks]
 description = "Run the full di-craft package quality pipeline"
 run = [
@@ -62,4 +67,5 @@ run = [
 	{ task = "typecheck" },
 	{ task = "test" },
 	{ task = "build" },
+	{ task = "check:size" },
 ]

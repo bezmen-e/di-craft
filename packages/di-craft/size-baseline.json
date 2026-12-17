@@ -1,0 +1,28 @@
+{
+	"entries": {
+		"dist/index.mjs": {
+			"raw": 4289,
+			"gzip": 1677
+		},
+		"dist/hydration.mjs": {
+			"raw": 263,
+			"gzip": 158
+		},
+		"dist/node.mjs": {
+			"raw": 2829,
+			"gzip": 1109
+		},
+		"dist/next/server.mjs": {
+			"raw": 3033,
+			"gzip": 1242
+		},
+		"dist/next/client.mjs": {
+			"raw": 78,
+			"gzip": 82
+		}
+	},
+	"tarball": {
+		"size": 34891,
+		"unpackedSize": 131943
+	}
+}

@@ -1,0 +1,32 @@
+---
+title: Adapters overview
+description: Choose the right di-craft entry point for Node.js, Next.js, and browser boundaries.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+`di-craft` keeps the core framework-agnostic. Adapters wire the same container
+and scope primitives into a runtime's request boundary.
+
+## Available adapters
+
+| Adapter | Import | Use for |
+| --- | --- | --- |
+| Node.js | `di-craft/node` | Plain HTTP servers, jobs, and Next.js Route Handlers that need `AsyncLocalStorage` request context |
+| Next.js server | `di-craft/next/server` | App Router Server Components (`getRequestContainer()`) and explicit Route Handler / Server Action scopes (`runWithFreshRequestContainer()`) |
+| Next.js client | `di-craft/next/client` | Browser-side containers hydrated from a serializable snapshot |
+
+## Rules of thumb
+
+- Server and client containers are separate. Only plain serializable snapshots
+  cross the boundary through `dehydrate` / `hydrate`.
+- Render-scoped containers created by React `cache()` are not disposed by the
+  adapter. Use an explicit callback scope for resources with `onDispose`.
+- `AsyncLocalStorage` request scopes are Node-only and inactive after disposal.
+- `NextRuntimeError` means a server-only helper reached browser code; keep
+  `di-craft/next/server` behind `import "server-only"`.
+
+See [Examples](/examples/) for worked walkthroughs and the
+[Node.js](/guides/nodejs), [Server Components](/guides/nextjs/server-components),
+[Route Handlers](/guides/nextjs/route-handlers-and-actions), and
+[Hydration](/guides/nextjs/hydration) guides for details.

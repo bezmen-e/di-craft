@@ -223,6 +223,7 @@ export default defineConfig({
 						"concepts/tokens-and-providers",
 						"concepts/containers-and-scopes",
 						"concepts/disposal",
+						"concepts/async-dependencies",
 					],
 				},
 				{
@@ -244,7 +245,10 @@ export default defineConfig({
 						},
 					],
 				},
+				{ label: "Examples", link: "/examples/" },
+				{ label: "Adapters", link: "/adapters/" },
 				{ label: "Performance", link: "/performance/" },
+				{ label: "Troubleshooting", link: "/reference/troubleshooting/" },
 				{
 					label: "API Reference",
 					collapsed: true,

@@ -59,6 +59,9 @@ from either place.
 
 <CodeBlock code={hydrationExample} title="examples/next/hydration.ts" />
 
+For an end-to-end flow from server container through `dehydrate`, `createSnapshotBus`,
+and late-client hydration, see `docs/examples/next/full-hydration-flow.ts`.
+
 ## Keep snapshots raw and minimal
 
 Serialize response-level data — the shape your services received — instead of

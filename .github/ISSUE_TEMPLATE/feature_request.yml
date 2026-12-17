@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest an improvement or new capability
+title: "feat: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or motivation
+      description: What are you trying to do, and what is hard today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Suggested API or behavior
+      description: Optional sketch of the API or documentation change you would like.
+      render: ts
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Workarounds or other designs considered.
+    validations:
+      required: false
+  - type: markdown
+    attributes:
+      value: |
+        Please keep requests aligned with the roadmap: `di-craft` favors explicit,
+        type-safe composition without reflection or global containers.

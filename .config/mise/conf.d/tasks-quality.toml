@@ -91,6 +91,7 @@ run = [
   { task = "lint:fallow:audit" },
   { task = "lint:fallow" },
   { task = "build:lib" },
+  { task = "check:size" },
   { task = "build:docs" },
 ]
 

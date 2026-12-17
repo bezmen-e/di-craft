@@ -48,6 +48,14 @@ A longer-lived service cannot capture a shorter-lived dependency. For example,
 a singleton cannot depend on a scoped provider. Invalid lifetime graphs fail
 during resolution with `InvalidProviderError`.
 
+**Why the rules are strict.** A container owns the lifetime of each cached
+instance and disposes it at that boundary. A singleton outlives every child
+container, so if it held a scoped or transient dependency, that dependency could
+already be disposed while the singleton still uses it. Rather than silently
+leaking a dead instance, resolution rejects the graph at construction time. To
+make a graph valid, either widen the dependency's scope (share it longer) or
+narrow the consumer's scope (make it per-request or transient).
+
 ## Child containers
 
 Child containers inherit providers from a parent while adding or overriding

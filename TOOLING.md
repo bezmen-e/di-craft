@@ -146,12 +146,15 @@ Benchmarks are intentionally not part of `mise run ci`: they are too slow and
 too noisy on shared runners to gate merges. CI only type-checks the workspace
 and runs its adapter tests.
 
-## Planned quality work
+## Quality budgets
 
-- **Package size:** budgets for the npm tarball and public entry points, based
-  on a recorded baseline rather than an arbitrary universal limit.
-- **Coverage:** Bun LCOV output retained by CI and shown as a concise summary or
-  badge; thresholds should start from an observed baseline.
+- **Package size:** `packages/di-craft/size-baseline.json` records the packed npm
+  tarball (packed and unpacked) plus raw/gzip byte sizes for all five public ESM
+  entry points. `bun run check:size` compares against that baseline and fails CI
+  when any metric grows more than `SIZE_BUDGET_TOLERANCE_PERCENT` (default 10%).
+  Re-record the baseline deliberately with
+  `bun packages/di-craft/scripts/check-size.ts --record` after a reviewed build.
+- **Coverage:** Bun LCOV output retained by CI and checked against 95% line / 90%
+  function floors via `scripts/check-coverage.ts`.
 
-These items are not implemented yet. Add their commands here only after the
-corresponding mise tasks exist.
+Run `mise run ci` for all gates; `check:size` runs after the library build.

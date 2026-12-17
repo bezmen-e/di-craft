@@ -1,0 +1,52 @@
+---
+title: Examples
+description: Worked, type-checked walkthroughs for core di-craft and the Node.js and Next.js adapters.
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+Every example under `docs/examples/` compiles against the built package entry
+points, so the snippets on the guide pages match a working program.
+
+## Next.js App Router
+
+- [Server Components and nested RSC](/guides/nextjs/server-components) — one
+  render-scoped container per RSC render pass; keep cleanup in an explicit scope.
+- [Route Handlers and Server Actions](/guides/nextjs/route-handlers-and-actions)
+  — `runWithFreshRequestContainer()` with deterministic disposal.
+- [Share request scope with AsyncLocalStorage](/guides/nextjs/async-local-storage)
+  — deep async Node code reading the current request container.
+- [Hydrate client state](/guides/nextjs/hydration) — `dehydrate()` on the server,
+  `hydrate()` in a separate client-safe container, and the streamed snapshot bus.
+
+<Aside type="caution" title="Render containers and cleanup">
+	`getRequestContainer()` is cached with React `cache()` and is not disposed by
+	the adapter. Put resources that need `onDispose` in an explicit
+	`runWithFreshRequestContainer()` or `runWithRequestContainer()` callback.
+</Aside>
+
+## Node.js HTTP
+
+- [Create Node.js request scopes](/guides/nodejs) — `createNodeDi()` wraps each
+  HTTP request in `AsyncLocalStorage`, disposes the request child after the
+  handler settles, and forwards an optional request `context` to
+  `requestProviders`.
+
+## Adapter entry points
+
+| Entry point | Runtime | Scope primitive |
+| --- | --- | --- |
+| `di-craft` | Browser or server | Containers, child containers, providers |
+| `di-craft/hydration` | Framework-agnostic | `dehydrate`, `hydrate`, `createSnapshotBus` |
+| `di-craft/node` | Node.js | `AsyncLocalStorage` request scopes |
+| `di-craft/next/server` | Next.js server | React `cache()` render scopes and fresh request callbacks |
+| `di-craft/next/client` | Browser | Client-safe containers hydrated from snapshots |
+
+<CardGrid>
+	<Card title="Node.js guide" icon="open-book">
+		createNodeDi, AsyncLocalStorage, disposal, and runtime limits.
+	</Card>
+	<Card title="Next.js guide" icon="open-book">
+		Choose RSC, request callback, ALS, or client hydration.
+	</Card>
+</CardGrid>

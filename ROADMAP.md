@@ -72,19 +72,28 @@ live in [TOOLING.md](./TOOLING.md); user-facing changes are recorded in the
   layer boundary checks in Fallow (`core` → `hydration` → adapters); hk runs
   the Fallow audit on pre-push.
 
-## P1 — The next month: reliability and trust
+## Completed in P1 — reliability and trust (unreleased)
 
-- **Trust documentation.** A caution about `onDispose` in RSC render
-  containers; an "async dependencies" section; an explanation of why the
-  lifetime rules are strict; a troubleshooting page with an error table — the
-  error messages are good, give them an index.
-- **Docs examples.** Fill the empty `examples/` and `adapters/` sections of the
-  docs site with worked, type-checked walkthroughs: Next.js App Router (RSC,
-  request containers, hydration with the snapshot bus) and Node HTTP.
-- **Community files.** CONTRIBUTING.md plus issue and pull request templates.
-- **Package size budgets**, as promised in TOOLING.md: npm tarball and public
-  entry-point size baselines. (Coverage and changed-code Fallow gates are in
-  place; package size budgets remain open.)
+- **Trust documentation:** `concepts/disposal.mdx` and the Server Components guide
+  now warn that React-cached render containers are not disposed and that
+  render-scoped `onDispose` hooks may never run. `concepts/async-dependencies.mdx`
+  documents `Promise<T>` tokens, explicit request callbacks, failures and cleanup,
+  and `concepts/containers-and-scopes.mdx` explains why lifetime violations are
+  rejected. `reference/troubleshooting.mdx` indexes every `DiError` with causes
+  and fixes by `error.name`.
+- **Docs examples:** worked, type-checked walkthroughs now fill the Examples and
+  Adapters sections and guide pages: Node.js HTTP server with request scopes
+  (`docs/examples/node/http-server.ts`) and an end-to-end Next.js server →
+  snapshot bus → late client hydration flow
+  (`docs/examples/next/full-hydration-flow.ts`), alongside the existing RSC,
+  request-callback, ALS, and hydration examples.
+- **Community files:** `CONTRIBUTING.md`, bug and feature issue forms, and a pull
+  request checklist covering verification, changesets, docs, and ROADMAP updates.
+- **Package size budgets:** `packages/di-craft/scripts/check-size.ts` records a
+  baseline in `packages/di-craft/size-baseline.json` for the packed tarball (packed
+  and unpacked bytes) and every public ESM entry point (raw + gzip). `mise run ci`
+  runs `check:size` after the library build; tolerance defaults to 10% and can be
+  overridden with `SIZE_BUDGET_TOLERANCE_PERCENT`.
 
 ## P2 — The quarter: feature development
 

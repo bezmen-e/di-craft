@@ -1,0 +1,46 @@
+name: Bug report
+description: Report incorrect behavior or a crash
+title: "bug: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. A minimal reproduction helps a lot.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Expected vs. actual behavior.
+      placeholder: Getting X, expected Y.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Code or a link to a small repository.
+      render: ts
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: di-craft version
+      placeholder: 0.0.37
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: Runtime and framework
+      description: Bun/Node version, and Next.js version if applicable.
+      placeholder: "Bun 1.4.2 / Next.js 16"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error or logs
+      description: Include full stack traces and `error.name` when available.
+      render: text
+    validations:
+      required: false

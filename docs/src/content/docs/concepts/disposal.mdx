@@ -37,3 +37,13 @@ container alive until application shutdown.
 
 The [Node.js adapter](/guides/nodejs) and explicit Next.js request runner handle
 child-container disposal in `finally` blocks.
+
+<Aside type="caution" title="RSC render containers are not disposed by React">
+	`getRequestContainer()` from `di-craft/next/server` is cached with React
+	`cache()`. React does not expose a general render-finished hook, so `di-craft`
+	does not dispose that container and `onDispose` hooks on render-scoped instances
+	may never run. Keep resources that need deterministic cleanup — database
+	transactions, file handles, subscriptions — in an explicit
+	`runWithFreshRequestContainer()` or `runWithRequestContainer()` callback
+	instead. See [Use DI in Server Components](/guides/nextjs/server-components).
+</Aside>
